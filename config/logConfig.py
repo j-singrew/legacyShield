@@ -1,5 +1,5 @@
 import logging
-
+from google import genai
 logging.basicConfig(
     filename='app.log',
     level=logging.INFO,
@@ -8,3 +8,7 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 logger.info("Server started")
+
+
+def log_message(message):
+    logger.info(message)
