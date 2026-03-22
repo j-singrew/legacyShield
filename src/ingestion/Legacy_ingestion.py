@@ -1,3 +1,4 @@
+import os 
 from api import COBOL_vulnerability_prompt as  vulnerability
 from config import logConfig,config,exception
 CustomException = exception.MyCustomException
@@ -5,6 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 log_message = logConfig.log_message
 
+model_name=os.getenv("GOOGLE_MODEL")
 model_name=config.getenv("GOOGLE_MODEL")
 
 try:
