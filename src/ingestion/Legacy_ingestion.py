@@ -7,6 +7,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 log_message = logConfig.log_message
 
 model_name=os.getenv("GOOGLE_MODEL")
+model_name=config.getenv("GOOGLE_MODEL")
 
 try:
     model = ChatGoogleGenerativeAI(
