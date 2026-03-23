@@ -1,6 +1,5 @@
 import os 
-
-from prompt_templates import SouthAfrica_COBOL_prompt_template as  vulnerability
+from api import COBOL_vulnerability_prompt as  vulnerability
 from config import logConfig,config,exception
 CustomException = exception.MyCustomException
 from langchain_google_genai import ChatGoogleGenerativeAI
