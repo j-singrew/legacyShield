@@ -22,6 +22,7 @@ try:
 
     )
 
+
     log_message("ChatGoogleGenerativeAI model initialized successfully")
 except Exception as e:
     log_message(f"Error occurred while initializing ChatGoogleGenerativeAI model: {e}")
