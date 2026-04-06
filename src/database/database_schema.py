@@ -1,0 +1,178 @@
+import enum 
+from uuid import uuid4
+
+from sqlalchemy import (
+    Column, String, Integer, Float, Boolean, ForeignKey, Text, JSON, DateTime, Enum, Index
+)
+
+from sqlalchemy.orm import relationship,declarative_base
+from sqlalchemy.sql import func
+
+Base = declarative_base()
+
+class Environment(Base):
+    __tablename__ = "environment"
+
+    environment_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    environment_name = Column(String, nullable=False)
+    Environment_lifcycle = Column(String, nullable=False)
+    environment_type = Column(String, nullable=False) 
+
+    is_deprecated=  Column(Boolean, default=False)
+    deprecation_date = Column
+    environment_sensitivity = Column(String, nullable=True)
+    single_region = Column(Boolean, default=False)
+    region_id = Column(String, nullable=True)
+    environment_trust_score = Column(Float, default=1.0)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    systems = relationship("System", back_populates="environment")
+
+class System(Base):
+    __tablename__ = "system"
+
+    system_id   = Column(String,primary_key=True, default=lambda: str(uuid4()))
+    system_name = Column(String, nullable=False, index=True)
+    system_type = Column(String, nullable=False)
+    system_version = Column(String,nullable=True)
+    is_isolated = Column(Boolean, default=False)
+    is_deprecated = Column(Boolean, default=False)
+    deprecation_date = Column
+    status = Column(String, nullable=True)
+
+    
+
+    critical_level =  Column(Integer, default=5)
+    trust_score =  Column(Float, default=1.0)
+    description = Column(Text, nullable=True)
+    
+    environment_id = Column(String, ForeignKey("environment.environment_id"), nullable=False)
+
+    region = Column(String, nullable=True)
+
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+    environment = relationship("Environment", back_populates="systems")
+    outgoing_connections = relationship("SystemConnection", foreign_keys="SystemConnection.source_system_id", back_populates="source_system")
+    incoming_connections = relationship("SystemConnection", foreign_keys="SystemConnection.target_system_id", back_populates="target_system")
+    vulnerabilities = relationship("SystemVulnerability", back_populates="system")
+  
+
+
+
+class SystemConnection(Base):
+    __tablename__ = "system_connection"
+    
+    connection_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    source_system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
+    target_system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
+
+    connection_type = Column(String, nullable=True)  
+    protocol = Column(String, nullable=True)         
+
+    connection_trust_score = Column(Float, default=1.0)
+    data_sensitivity = Column(String, nullable=True)  
+    is_bidirectional = Column(Boolean, default=True)
+    is_connection_deprecated = Column(Boolean, default=False)
+    is_connection_endpoint_deprecated = Column(Boolean, default=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    source_system = relationship("System", foreign_keys=[source_system_id], back_populates="outgoing_connections")
+    target_system = relationship("System", foreign_keys=[target_system_id], back_populates="incoming_connections")
+
+
+class Vulnerability(Base):
+    __tablename__ = "vulnerability"
+
+   
+    vulnerability_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    source_id = Column(String, nullable=True)  
+    inferred = Column(Boolean, default=False)
+    confidence_score = Column(Float, default=0)
+    description = Column(String, nullable=False)
+    vulnerability_type = Column(String, nullable=False)  
+    severity = Column(String, nullable=True) 
+    cvss_score = Column(Float, nullable=True)
+
+
+    affected_versions = relationship("VulnerabilityVersion", back_populates="vulnerability")
+    systems = relationship("SystemVulnerability", back_populates="vulnerability")
+    inferences = relationship("InferenceLink", back_populates="source_vulnerability")
+
+class VulnerabilityVersion(Base):
+    __tablename__ = "vulnerability_version"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    vulnerability_id = Column(String, ForeignKey("vulnerability.vulnerability_id"), nullable=False)
+    version = Column(String, nullable=False)
+
+    vulnerability = relationship("Vulnerability", back_populates="affected_versions")
+
+
+
+class   SystemVulnerability(Base):
+    __tablename__ = "system_vulnerability"
+
+    system_vulnerability_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
+    vulnerability_id = Column(String, ForeignKey("vulnerability.vulnerability_id"), nullable=False)
+
+    detection_method = Column(String, nullable=False)
+    confidence_score = Column(Float, default=1.0)
+    status = Column(String, default="active")
+    notes = Column(Text, nullable=True)
+
+    detected_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    system = relationship("System", back_populates="vulnerabilities")
+    vulnerability = relationship("Vulnerability", back_populates="systems")
+    inferences = relationship("InferenceLink", back_populates="system_vulnerability")
+
+
+class InferenceLink(Base):
+    __tablename__ = "inference_link"
+
+    inference_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    system_vulnerability_id = Column(String, ForeignKey("system_vulnerability.system_vulnerability_id"), nullable=False)
+    source_system_id = Column(String, ForeignKey("system.system_id"), nullable=True)
+    source_vulnerability_id = Column(String, ForeignKey("vulnerability.vulnerability_id"), nullable=True)
+    connection_id = Column(String, ForeignKey("system_connection.connection_id"), nullable=True)
+
+    inference_type = Column(String, nullable=False)  # e.g., PROPAGATION, SIMILARITY, PATTERN
+    confidence_score = Column(Float, default=0.5)
+    reasoning = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    system_vulnerability = relationship("SystemVulnerability", back_populates="inferences")
+    source_system = relationship("System", foreign_keys=[source_system_id])
+    source_vulnerability = relationship("Vulnerability", foreign_keys=[source_vulnerability_id])
+    connection = relationship("SystemConnection")
+
+
+
+class SystemNode(Base):
+    __tablename__ = "system_node"
+
+
+class VulnerabilityStats(Base):
+    __tablename__ = "valnirability_stats"
+
+
+class SystemCompliance(Base):
+    __tablename__ = "system_compliance" 
+
+class EnvironmentCompliance(Base):
+    __tablename__ = "environment_compliance"  
+
+
+class SystemLogging(Base):
+    __tablename__ = "system_logging"    
