@@ -8,6 +8,11 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship,declarative_base
 from sqlalchemy.sql import func
 
+class Status(Enum):
+    active = "ACTIVE"
+    depricated = "DEPRECATED"
+    disabled = "DISABLED"
+
 Base = declarative_base()
 
 class Environment(Base):
@@ -39,9 +44,9 @@ class System(Base):
     system_version = Column(String,nullable=True)
     is_isolated = Column(Boolean, default=False)
     is_deprecated = Column(Boolean, default=False)
-    deprecation_date = Column
+    deprecation_date = Column(DateTime(timezone=True), nullable=True)
     status = Column(String, nullable=True)
-
+    last_scanned_at = Column(DateTime(timezone=True), nullable=True)
     
 
     critical_level =  Column(Integer, default=5)
@@ -61,6 +66,7 @@ class System(Base):
     outgoing_connections = relationship("SystemConnection", foreign_keys="SystemConnection.source_system_id", back_populates="source_system")
     incoming_connections = relationship("SystemConnection", foreign_keys="SystemConnection.target_system_id", back_populates="target_system")
     vulnerabilities = relationship("SystemVulnerability", back_populates="system")
+    node = relationship("SystemNode",back_populates="system")
   
 
 
@@ -74,7 +80,7 @@ class SystemConnection(Base):
 
     connection_type = Column(String, nullable=True)  
     protocol = Column(String, nullable=True)         
-
+    last_scanned_at = Column(DateTime(timezone=True), nullable=True)
     connection_trust_score = Column(Float, default=1.0)
     data_sensitivity = Column(String, nullable=True)  
     is_bidirectional = Column(Boolean, default=True)
@@ -161,6 +167,38 @@ class InferenceLink(Base):
 
 class SystemNode(Base):
     __tablename__ = "system_node"
+    __table_args__ = (
+        Index("ix_node_name_type_system", "node_name", "node_type", "system_id"),
+    )
+
+    node_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    system_id = Column(String,ForeignKey("system.system_id"), nullable=False)
+    node_name = Column(String, nullable=False,index=True)
+    node_type = Column(String, nullable=False)
+    node_version = Column(String,nullable=True)
+    is_isolated = Column(Boolean, default=False)
+    is_deprecated = Column(Boolean, default=False)
+    deprecation_date = Column(DateTime(timezone=True), nullable=True)
+    status = Column(String, default=Status.active)
+
+    
+
+    critical_level =  Column(Integer, default=5)
+    trust_score =  Column(Float, default=1.0)
+    description = Column(Text, nullable=True)
+
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    last_scanned_at = Column(DateTime(timezone=True), nullable=True)
+    system = relationship("System", back_populates="nodes")
+    
+
+
+
+
+
+
 
 
 class VulnerabilityStats(Base):
