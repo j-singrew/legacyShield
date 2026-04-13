@@ -13,6 +13,17 @@ class Status(Enum):
     depricated = "DEPRECATED"
     disabled = "DISABLED"
 
+class Trend(Enum):
+    increasing = "INCREASING"
+    decreasing = "DECREASING"
+    noTrend    = "Not Measured"
+
+class Detection_method(Enum):
+    static = "STATIC"
+    dynamic = "DYNAMIC"
+    inferred = "INFERRED"
+    notSpecified = "NA"
+
 Base = declarative_base()
 
 class Environment(Base):
@@ -111,6 +122,7 @@ class Vulnerability(Base):
     affected_versions = relationship("VulnerabilityVersion", back_populates="vulnerability")
     systems = relationship("SystemVulnerability", back_populates="vulnerability")
     inferences = relationship("InferenceLink", back_populates="source_vulnerability")
+    stats = relationship("VulnerabilityStats",back_populates="vulnerability", uselist=False)
 
 class VulnerabilityVersion(Base):
     __tablename__ = "vulnerability_version"
@@ -181,8 +193,6 @@ class SystemNode(Base):
     deprecation_date = Column(DateTime(timezone=True), nullable=True)
     status = Column(String, default=Status.active)
 
-    
-
     critical_level =  Column(Integer, default=5)
     trust_score =  Column(Float, default=1.0)
     description = Column(Text, nullable=True)
@@ -192,21 +202,53 @@ class SystemNode(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     last_scanned_at = Column(DateTime(timezone=True), nullable=True)
     system = relationship("System", back_populates="nodes")
-    
-
-
-
-
-
-
-
 
 class VulnerabilityStats(Base):
-    __tablename__ = "valnirability_stats"
+    __tablename__ = "vulnerability_stats"
+
+    vulnerability_stat_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    vulnerability_id = Column(String,ForeignKey("vulnerability.vulnerability_id"), nullable=False,index=True)
+    systems_affected = Column(Integer, nullable=False, default=0)
+    nodes_affected = Column(Integer, nullable=False, default=0)
+    total_systems_scanned = Column(Integer, nullable=False, default=0)
+
+    likelihood_score = Column(Float, nullable=True)
+    average_severity = Column(Float,nullable=True)
+    max_severity = Column(Float,nullable=True)
+
+    known_exploited = Column(Boolean,default=False)
+    exploit_count = Column(Integer,nullable=False, default=0)
+
+    first_seen = Column(DateTime(timezone=True), nullable=True)
+    last_seen =  Column(DateTime(timezone=True), nullable=True)
+
+    last_exploited =  Column(DateTime(timezone=True), nullable=True)
+
+    vulnerability_trend = Column(Enum(Trend),default=Trend.noTrend,index=True)
+
+    environments_affected = Column(JSON, default=dict)
+    regions_affected = Column(JSON, default=dict)
+
+    propagation_count = Column(Integer,nullable=False,default=0)
+    average_hops = Column(Integer,nullable=False,default=0)
+    inference_count = Column(Integer,nullable=False,default=0)
+    
+    detection_methods_used = Column( JSON, default=list)
+    false_positive_rate = Column(Float, default=0.0)
+    confidence_average = Column(Float, default=0.0)
+    
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    vulnerability = relationship("Vulnerability", back_populates="stats")
+
 
 
 class SystemCompliance(Base):
     __tablename__ = "system_compliance" 
+
+    
+
 
 class EnvironmentCompliance(Base):
     __tablename__ = "environment_compliance"  
