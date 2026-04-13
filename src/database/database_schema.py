@@ -58,6 +58,8 @@ class System(Base):
     deprecation_date = Column(DateTime(timezone=True), nullable=True)
     status = Column(String, nullable=True)
     last_scanned_at = Column(DateTime(timezone=True), nullable=True)
+
+    sysem_vulnerability_coefecient = Column(String, nullable=True)
     
 
     critical_level =  Column(Integer, default=5)
@@ -118,6 +120,20 @@ class Vulnerability(Base):
     severity = Column(String, nullable=True) 
     cvss_score = Column(Float, nullable=True)
 
+    #NEW val
+    Patched_Code = Column(String, nullable=False)
+    CVE_ID = Column()
+    CVE_Description = Column()
+    CWE_ID = Column()
+    Vulnerable_Code = Column()
+    Patched_Code  = Column()
+    Patch_Diff = Column()
+    vulnerable_througe_dependency= Column()
+    vulnerable_internaly = Column()
+    snippet_vulnerability = Column()
+ 
+
+
 
     affected_versions = relationship("VulnerabilityVersion", back_populates="vulnerability")
     systems = relationship("SystemVulnerability", back_populates="vulnerability")
@@ -142,10 +158,13 @@ class   SystemVulnerability(Base):
     system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
     vulnerability_id = Column(String, ForeignKey("vulnerability.vulnerability_id"), nullable=False)
 
+    
+
     detection_method = Column(String, nullable=False)
     confidence_score = Column(Float, default=1.0)
     status = Column(String, default="active")
     notes = Column(Text, nullable=True)
+    vulerable_through_dependecny =  Column(Text, nullable=True)
 
     detected_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
