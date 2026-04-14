@@ -275,3 +275,7 @@ class EnvironmentCompliance(Base):
 
 class SystemLogging(Base):
     __tablename__ = "system_logging"    
+
+
+class Organisation(Base):
+    __tablename__ = "organisation"    
