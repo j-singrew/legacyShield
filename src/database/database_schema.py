@@ -120,17 +120,17 @@ class Vulnerability(Base):
     severity = Column(String, nullable=True) 
     cvss_score = Column(Float, nullable=True)
 
-    #NEW val
+    # NEW FIELDS
     Patched_Code = Column(String, nullable=False)
-    CVE_ID = Column()
-    CVE_Description = Column()
-    CWE_ID = Column()
-    Vulnerable_Code = Column()
-    Patched_Code  = Column()
-    Patch_Diff = Column()
-    vulnerable_througe_dependency= Column()
-    vulnerable_internaly = Column()
-    snippet_vulnerability = Column()
+    CVE_ID = Column(String, nullable=False)
+    CVE_Description = Column(String, nullable=False)
+    CWE_ID = Column(String, nullable=False)
+    Vulnerable_Code = Column(String, nullable=False)
+    Patched_Code  = Column(String, nullable=False)
+    Patch_Diff = Column(String, nullable=False)
+    vulnerable_througe_dependency= Column(Boolean, default=False)
+    vulnerable_internaly = Column(Boolean, default=False)
+
  
 
 
