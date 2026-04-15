@@ -8,21 +8,31 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship,declarative_base
 from sqlalchemy.sql import func
 
-class Status(Enum):
+class Status(enum.Enum):
     active = "ACTIVE"
     depricated = "DEPRECATED"
     disabled = "DISABLED"
 
-class Trend(Enum):
+class Trend(enum.Enum):
     increasing = "INCREASING"
     decreasing = "DECREASING"
     noTrend    = "Not Measured"
 
-class Detection_method(Enum):
+
+class IndustryType(enum.Enum):
+    healthcare = "healthcare"
+    finance = "finance"
+    telecom = "telecom"
+    government = "government"
+    retail = "retail"
+
+class Detection_method(enum.Enum):
     static = "STATIC"
     dynamic = "DYNAMIC"
     inferred = "INFERRED"
     notSpecified = "NA"
+
+
 
 Base = declarative_base()
 
@@ -278,4 +288,16 @@ class SystemLogging(Base):
 
 
 class Organisation(Base):
-    __tablename__ = "organisation"    
+    __tablename__ = "organisation"
+
+    organisation_id = Column(String, primary_key=True ,default=lambda: str(uuid4()))
+    organisation_type = Column()
+    Industry_type = Enum(IndustryType)# Inconsitency with other Enum declerations
+    sub_industry = Column(String)
+
+    organisation_jurisdiction = Column(JSON, default=list)
+    languages_used = Column(JSON, default=list)
+    systems_used = Column(JSON, default=list)
+    
+    Active = Column(Boolean, default=True)
+
