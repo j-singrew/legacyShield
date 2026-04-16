@@ -10,13 +10,13 @@ from sqlalchemy.sql import func
 
 class Status(enum.Enum):
     active = "ACTIVE"
-    depricated = "DEPRECATED"
+    deprecated = "DEPRECATED"
     disabled = "DISABLED"
 
 class Trend(enum.Enum):
     increasing = "INCREASING"
     decreasing = "DECREASING"
-    noTrend    = "Not Measured"
+    noTrend    = "NO_TREND"
 
 
 class IndustryType(enum.Enum):
@@ -47,9 +47,8 @@ class Environment(Base):
     deprecation_date = Column(DateTime(timezone=True), server_default=func.now())
 
     environment_sensitivity = Column(String, nullable=True)
-    single_region = Column(Boolean, default=False)
     environment_trust_score = Column(Float, default=1.0)
-    organisation_id = Column(String, ForeignKey("organisation.organisation_id"))
+    organisation_id = Column(String, ForeignKey("organisation.organisation_id"), nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -89,6 +88,12 @@ class System(Base):
     region = relationship("Region",back_populates="system")  
 class SystemConnection(Base):
     __tablename__ = "system_connection"
+    __table_args__ = (
+        Index("ix_connection_source", "source_system_id"),
+        Index("ix_connection_target", "target_system_id"),
+    )
+    
+    UniqueConstraint("source_system_id", "target_system_id")
     
     connection_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     source_system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
@@ -111,6 +116,9 @@ class SystemConnection(Base):
     target_system = relationship("System", foreign_keys=[target_system_id], back_populates="incoming_connections")
 class Vulnerability(Base):
     __tablename__ = "vulnerability"
+    Index("ix_vuln_cve", "CVE_ID")
+    Index("ix_vuln_severity", "severity")
+
 
     vulnerability_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     source_id = Column(String, nullable=True)  
@@ -149,8 +157,16 @@ class VulnerabilityVersion(Base):
     version = Column(String, nullable=False)
 
     vulnerability = relationship("Vulnerability", back_populates="affected_versions")
-class   SystemVulnerability(Base):
+class  SystemVulnerability(Base):
     __tablename__ = "system_vulnerability"
+    __table_args__ = (
+        Index("ix_sys_vuln_system", "system_id"),
+        Index("ix_sys_vuln_vuln", "vulnerability_id"),
+    )
+    Index("ix_inference_sys_vuln", "system_vulnerability_id")
+    Index("ix_inference_source_sys", "source_system_id")#
+
+    UniqueConstraint("system_id", "vulnerability_id")
 
     system_vulnerability_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
@@ -291,7 +307,7 @@ class Organisation(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 class Languages(Base):
     __tablename__ = "languages"
-
+    
     language_id = Column(String, primary_key=True ,default=lambda: str(uuid4()))
     language_name = Column(String,nullable=False)
     normalised_language_name = Column(String,nullable=False,unique=True)
@@ -313,8 +329,13 @@ class Region(Base):
 
 
 class OrganisationLanguages(Base):
-    __tablename__ = "organisation_Language"
-    organisation_id = Column(String,ForeignKey("organisation.organisation_id"),primary_key=True)
+    __tablename__ = "organisation_language"
+    __table_args__ = (
+        Index("ix_org_lang_org", "organisation_id"),
+        Index("ix_org_lang_lang", "language_id"),
+    )
+
+    organisation_id = Column(String,ForeignKey("organisation.organisation_id"),primary_key=True, nullable=False)
     language_id = Column(String,ForeignKey("languages.language_id"),primary_key=True)
 
 
@@ -336,14 +357,14 @@ class OrganisationLanguages(Base):
 
 
 class OrganisationRegion(Base):
-    __tablename__ = "organisation_Region"
+    __tablename__ = "organisation_region"
 
-    organisation_id = Column(String,ForeignKey("organisation.organisation_id"), primary_key=True)
+    organisation_id = Column(String,ForeignKey("organisation.organisation_id"), primary_key=True, nullable=False)
     region_id = Column(String,ForeignKey("region.region_id"), primary_key=True)
 
     single_region = Column(Boolean,default=True)
     organisation = relationship(
         "Organisation",
-        back_populates="region"
+        back_populates="region_links"
     )
-    region = relationship("Region",back_populates="organisation")
+    region = relationship("Region",back_populates="organisation_links")
