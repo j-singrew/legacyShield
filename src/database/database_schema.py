@@ -26,7 +26,7 @@ class IndustryType(enum.Enum):
     government = "government"
     retail = "retail"
 
-class Detection_method(enum.Enum):
+class DetectionMethod(enum.Enum):
     static = "STATIC"
     dynamic = "DYNAMIC"
     inferred = "INFERRED"
@@ -41,11 +41,12 @@ class Environment(Base):
 
     environment_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     environment_name = Column(String, nullable=False)
-    Environment_lifcycle = Column(String, nullable=False)
+    environment_lifcycle = Column(String, nullable=False)
     environment_type = Column(String, nullable=False) 
 
     is_deprecated=  Column(Boolean, default=False)
-    deprecation_date = Column
+    deprecation_date = Column(DateTime(timezone=True), server_default=func.now())
+
     environment_sensitivity = Column(String, nullable=True)
     single_region = Column(Boolean, default=False)
     region_id = Column(String, nullable=True)
@@ -54,8 +55,8 @@ class Environment(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
+    organisation = relationship("Organisation",back_populates="environment")
     systems = relationship("System", back_populates="environment")
-
 class System(Base):
     __tablename__ = "system"
 
@@ -70,30 +71,21 @@ class System(Base):
     last_scanned_at = Column(DateTime(timezone=True), nullable=True)
 
     sysem_vulnerability_coefecient = Column(String, nullable=True)
-    
-
     critical_level =  Column(Integer, default=5)
     trust_score =  Column(Float, default=1.0)
     description = Column(Text, nullable=True)
     
     environment_id = Column(String, ForeignKey("environment.environment_id"), nullable=False)
 
-    region = Column(String, nullable=True)
-
-
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-
 
     environment = relationship("Environment", back_populates="systems")
     outgoing_connections = relationship("SystemConnection", foreign_keys="SystemConnection.source_system_id", back_populates="source_system")
     incoming_connections = relationship("SystemConnection", foreign_keys="SystemConnection.target_system_id", back_populates="target_system")
     vulnerabilities = relationship("SystemVulnerability", back_populates="system")
     node = relationship("SystemNode",back_populates="system")
-  
-
-
-
+    region = relationship("Region",back_populates="system")  
 class SystemConnection(Base):
     __tablename__ = "system_connection"
     
@@ -115,12 +107,9 @@ class SystemConnection(Base):
 
     source_system = relationship("System", foreign_keys=[source_system_id], back_populates="outgoing_connections")
     target_system = relationship("System", foreign_keys=[target_system_id], back_populates="incoming_connections")
-
-
 class Vulnerability(Base):
     __tablename__ = "vulnerability"
 
-   
     vulnerability_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     source_id = Column(String, nullable=True)  
     inferred = Column(Boolean, default=False)
@@ -132,24 +121,19 @@ class Vulnerability(Base):
 
     # NEW FIELDS
     Patched_Code = Column(String, nullable=False)
-    CVE_ID = Column(String, nullable=False)
-    CVE_Description = Column(String, nullable=False)
-    CWE_ID = Column(String, nullable=False)
+    CVE_ID = Column(String, nullable=True)
+    CVE_Description = Column(String, nullable=True)
+    CWE_ID = Column(String, nullable=True)
     Vulnerable_Code = Column(String, nullable=False)
-    Patched_Code  = Column(String, nullable=False)
-    Patch_Diff = Column(String, nullable=False)
+    remediation  = Column(String, nullable=True)
+    Patch_Diff = Column(String, nullable=True)
     vulnerable_througe_dependency= Column(Boolean, default=False)
     vulnerable_internaly = Column(Boolean, default=False)
-
- 
-
-
 
     affected_versions = relationship("VulnerabilityVersion", back_populates="vulnerability")
     systems = relationship("SystemVulnerability", back_populates="vulnerability")
     inferences = relationship("InferenceLink", back_populates="source_vulnerability")
     stats = relationship("VulnerabilityStats",back_populates="vulnerability", uselist=False)
-
 class VulnerabilityVersion(Base):
     __tablename__ = "vulnerability_version"
 
@@ -158,17 +142,12 @@ class VulnerabilityVersion(Base):
     version = Column(String, nullable=False)
 
     vulnerability = relationship("Vulnerability", back_populates="affected_versions")
-
-
-
 class   SystemVulnerability(Base):
     __tablename__ = "system_vulnerability"
 
     system_vulnerability_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
     vulnerability_id = Column(String, ForeignKey("vulnerability.vulnerability_id"), nullable=False)
-
-    
 
     detection_method = Column(String, nullable=False)
     confidence_score = Column(Float, default=1.0)
@@ -182,8 +161,6 @@ class   SystemVulnerability(Base):
     system = relationship("System", back_populates="vulnerabilities")
     vulnerability = relationship("Vulnerability", back_populates="systems")
     inferences = relationship("InferenceLink", back_populates="system_vulnerability")
-
-
 class InferenceLink(Base):
     __tablename__ = "inference_link"
 
@@ -203,9 +180,6 @@ class InferenceLink(Base):
     source_system = relationship("System", foreign_keys=[source_system_id])
     source_vulnerability = relationship("Vulnerability", foreign_keys=[source_vulnerability_id])
     connection = relationship("SystemConnection")
-
-
-
 class SystemNode(Base):
     __tablename__ = "system_node"
     __table_args__ = (
@@ -226,11 +200,10 @@ class SystemNode(Base):
     trust_score =  Column(Float, default=1.0)
     description = Column(Text, nullable=True)
 
-
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     last_scanned_at = Column(DateTime(timezone=True), nullable=True)
-    system = relationship("System", back_populates="nodes")
+    system = relationship("System", back_populates="node")
 
 class VulnerabilityStats(Base):
     __tablename__ = "vulnerability_stats"
@@ -270,34 +243,51 @@ class VulnerabilityStats(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     vulnerability = relationship("Vulnerability", back_populates="stats")
-
-
-
-class SystemCompliance(Base):
-    __tablename__ = "system_compliance" 
-
-    
-
-
-class EnvironmentCompliance(Base):
-    __tablename__ = "environment_compliance"  
-
-
 class SystemLogging(Base):
     __tablename__ = "system_logging"    
 
+    log_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
 
+    event_type = Column(String, nullable=False, index=True)
+
+    system_id = Column(String, ForeignKey("system.system_id"), nullable=True)
+    node_id = Column(String, ForeignKey("system_node.node_id"), nullable=True)
+    vulnerability_id = Column(String, ForeignKey("vulnerability.vulnerability_id"), nullable=True)
+
+    severity = Column(String, nullable=True)  # INFO, WARN, CRITICAL
+
+    message = Column(Text, nullable=False)
+    metadata = Column(JSON, default=dict)
+    source = Column(String, nullable=True)  # scanner, inference_engine, user, etc.
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 class Organisation(Base):
     __tablename__ = "organisation"
 
     organisation_id = Column(String, primary_key=True ,default=lambda: str(uuid4()))
     organisation_type = Column()
-    Industry_type = Enum(IndustryType)# Inconsitency with other Enum declerations
+    industry_type = Column(Enum(IndustryType))# Inconsitency with other Enum declerations
     sub_industry = Column(String)
 
     organisation_jurisdiction = Column(JSON, default=list)
     languages_used = Column(JSON, default=list)
     systems_used = Column(JSON, default=list)
     
-    Active = Column(Boolean, default=True)
+    Status = Column(Enum(Status),default=Status.active)
 
+    environment = relationship("Environment",back_populates="organisation")
+    region = relationship("Region",back_populates= "organisation")
+
+class Region(Base):
+    __tablename__ = "region"
+
+    region_id = Column(String,primary_key=True,default=lambda: str(uuid4()))
+    region_name = Column(String,nullable=False)
+
+    organisation = relationship("Organisation",back_populates="region")
+    system = relationship("System",back_populates="region")
+    
+
+
+
+    
