@@ -31,7 +31,9 @@ class DetectionMethod(enum.Enum):
     dynamic = "DYNAMIC"
     inferred = "INFERRED"
     notSpecified = "NA"
-
+class Direction(enum.Enum):
+    one_way = "ONE_WAY"
+    bidirectional = "BIDIRECTIONAL"
 
 Base = declarative_base()
 """
@@ -45,11 +47,9 @@ class Environment(Base):
 
     environment_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     environment_name = Column(String, nullable=False)
-    environment_lifecycle = Column(String, nullable=False)
     environment_type = Column(String, nullable=False) 
+    environment_status = Column(Enum(Status),default=Status.active)
 
-    is_deprecated=  Column(Boolean, default=False)
-    deprecation_date = Column(DateTime(timezone=True), server_default=func.now())
 
     environment_sensitivity = Column(String, nullable=True)
     environment_trust_score = Column(Float, default=1.0)
@@ -60,6 +60,13 @@ class Environment(Base):
 
     organisation = relationship("Organisation",back_populates="environment")
     systems = relationship("System", back_populates="environment")
+
+"""
+ _________________
+|      System     |
+|_________________|
+
+"""
 class System(Base):
     __tablename__ = "system"
 
@@ -68,8 +75,7 @@ class System(Base):
     system_type = Column(String, nullable=False)
     system_version = Column(String,nullable=True)
     is_isolated = Column(Boolean, default=False)
-    is_deprecated = Column(Boolean, default=False)
-    deprecation_date = Column(DateTime(timezone=True), nullable=True)
+    deprecation_date = Column(DateTime(timezone=True), nullable=True,default=None)
     status = Column(Enum(Status),default=Status.active)
     last_scanned_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -90,16 +96,21 @@ class System(Base):
     incoming_connections = relationship("SystemConnection", foreign_keys="SystemConnection.target_system_id", back_populates="target_system")
     vulnerabilities = relationship("SystemVulnerability", back_populates="system")
     nodes = relationship("SystemNode",back_populates="system")
-    region = relationship("Region",back_populates="system")  
+    region = relationship("Region",back_populates="systems")  
+
+"""
+ _________________
+|SystemConnection |
+|_________________|
+
+"""
 class SystemConnection(Base):
     __tablename__ = "system_connection"
 
-    
-
-    
     connection_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     source_system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
     target_system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
+
 
     connection_type = Column(String, nullable=True)  
     protocol = Column(String, nullable=True)         
@@ -108,13 +119,23 @@ class SystemConnection(Base):
     data_sensitivity = Column(String, nullable=True)  
     is_connection_deprecated = Column(Boolean, default=False)
     is_connection_endpoint_deprecated = Column(Boolean, default=False)
+    direction = Column(Enum(Direction), default=Direction.one_way)
     status = Column(Enum(Status),default=Status.active)
-
+    self_connection_allowed = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     source_system = relationship("System", foreign_keys=[source_system_id], back_populates="outgoing_connections")
     target_system = relationship("System", foreign_keys=[target_system_id], back_populates="incoming_connections")
+
+
+
+"""
+ _________________
+|  Vulnerability  |
+|_________________|
+
+"""
 class Vulnerability(Base):
     __tablename__ = "vulnerability"
 
@@ -130,15 +151,11 @@ class Vulnerability(Base):
     cvss_score = Column(Float, nullable=True)
 
     # NEW FIELDS
-    Patched_Code = Column(String, nullable=False)
-    CVE_ID = Column(String, nullable=True)
-    CVE_Description = Column(String, nullable=True)
-    CWE_ID = Column(String, nullable=True)
+    CVE_id = Column(String, nullable=True)
+    CVE_description = Column(String, nullable=True)
+    CWE_id = Column(String, nullable=True)
 
-    #Must be moved out 
-    Vulnerable_Code = Column(String, nullable=False)
-    remediation  = Column(String, nullable=True)
-    Patch_Diff = Column(String, nullable=True)
+
     vulnerable_through_dependency= Column(Boolean, default=False)
     vulnerable_internally = Column(Boolean, default=False)
 
@@ -149,6 +166,37 @@ class Vulnerability(Base):
     systems = relationship("SystemVulnerability", back_populates="vulnerability")
     inferences = relationship("InferenceLink", back_populates="source_vulnerability")
     stats = relationship("VulnerabilityStats",back_populates="vulnerability", uselist=False)
+    content = relationship("VulnerabilityContent",back_populates="vulnerability", uselist=False)
+
+"""
+ _______________________
+|  VulnerabilityContent |
+|_______________________|
+
+"""
+class VulnerabilityContent(Base):
+    __tablename__ = "vulnerability_content"
+    content_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    vulnerability_id = Column(
+        String,
+        ForeignKey("vulnerability.vulnerability_id"),
+        nullable=False,
+        unique=True
+    )
+
+    vulnerable_code = Column(String, nullable=True)
+    patched_code = Column(String, nullable=True)
+    remediation  = Column(String, nullable=True)
+    patch_diff = Column(String, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    vulnerability = relationship("Vulnerability", back_populates="content")
+"""
+ _______________________
+|  VulnerabilityVersion |
+|_______________________|
+
+"""
 class VulnerabilityVersion(Base):
     __tablename__ = "vulnerability_version"
 
@@ -157,6 +205,14 @@ class VulnerabilityVersion(Base):
     version = Column(String, nullable=False)
 
     vulnerability = relationship("Vulnerability", back_populates="affected_versions")
+
+
+"""
+ _______________________
+|  SystemVulnerability  |
+|_______________________|
+
+"""
 class  SystemVulnerability(Base):
     __tablename__ = "system_vulnerability"
 
@@ -171,7 +227,6 @@ class  SystemVulnerability(Base):
     confidence_score = Column(Float, default=1.0)
     status = Column(Enum(Status),default=Status.active)
     notes = Column(Text, nullable=True)
-    vulnerable_through_dependency =  Column(Text, nullable=True)
 
     detected_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -179,6 +234,14 @@ class  SystemVulnerability(Base):
     system = relationship("System", back_populates="vulnerabilities")
     vulnerability = relationship("Vulnerability", back_populates="systems")
     inferences = relationship("InferenceLink", back_populates="system_vulnerability")
+
+
+"""
+ _______________________
+|     InferenceLink     |
+|_______________________|
+
+"""
 class InferenceLink(Base):
     __tablename__ = "inference_link"
 
@@ -201,6 +264,14 @@ class InferenceLink(Base):
     source_system = relationship("System", foreign_keys=[source_system_id])
     source_vulnerability = relationship("Vulnerability", foreign_keys=[source_vulnerability_id])
     connection = relationship("SystemConnection")
+
+
+"""
+ _______________________
+|       SystemNode      |
+|_______________________|
+
+"""
 class SystemNode(Base):
     __tablename__ = "system_node"
 
@@ -226,6 +297,13 @@ class SystemNode(Base):
     last_scanned_at = Column(DateTime(timezone=True), nullable=True)
     system = relationship("System", back_populates="nodes")
 
+
+"""
+ _______________________
+|   VulnerabilityStats  |
+|_______________________|
+
+"""
 class VulnerabilityStats(Base):
     __tablename__ = "vulnerability_stats"
 
@@ -264,6 +342,13 @@ class VulnerabilityStats(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     vulnerability = relationship("Vulnerability", back_populates="stats")
+
+"""
+ _______________________
+|     SystemLogging     |
+|_______________________|
+
+"""
 class SystemLogging(Base):
     __tablename__ = "system_logging"    
 
@@ -283,6 +368,13 @@ class SystemLogging(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+"""
+ _______________________
+|     Organisation      |
+|_______________________|
+
+"""
 class Organisation(Base):
     __tablename__ = "organisation"
 
@@ -301,6 +393,14 @@ class Organisation(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+"""
+ _______________________
+|       Languages       |
+|_______________________|
+
+"""
 class Languages(Base):
     __tablename__ = "languages"
     
@@ -311,6 +411,13 @@ class Languages(Base):
 
     organisations = relationship("OrganisationLanguages", back_populates="language")
 
+"""
+ _______________________
+|        Region         |
+|_______________________|
+
+"""
+
 class Region(Base):
     __tablename__ = "region"
 
@@ -319,11 +426,16 @@ class Region(Base):
     region_name = Column(String,nullable=False)
 
     organisation_links  = relationship("OrganisationRegion",back_populates="region")
-    system = relationship("System",back_populates="region")
+    systems = relationship("System",back_populates="region")
     
 
 
+"""
+ _______________________
+| OrganisationLanguages |
+|_______________________|
 
+"""
 class OrganisationLanguages(Base):
     __tablename__ = "organisation_language"
     __table_args__ = (
@@ -351,7 +463,12 @@ class OrganisationLanguages(Base):
         back_populates="organisations"
     )
 
+"""
+ _______________________
+|   OrganisationRegion  |
+|_______________________|
 
+"""
 class OrganisationRegion(Base):
     __tablename__ = "organisation_region"
 
