@@ -8,6 +8,16 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship,declarative_base
 from sqlalchemy.sql import func
 
+
+"""
+ ________________
+|      info      |
+|________________|
+
+DB needs Indexing 
+
+"""
+
 class Status(enum.Enum):
     active = "ACTIVE"
     deprecated = "DEPRECATED"
@@ -438,10 +448,6 @@ class Region(Base):
 """
 class OrganisationLanguages(Base):
     __tablename__ = "organisation_language"
-    __table_args__ = (
-        Index("ix_org_lang_org", "organisation_id"),
-        Index("ix_org_lang_lang", "language_id"),
-    )
 
     organisation_id = Column(String,ForeignKey("organisation.organisation_id"),primary_key=True, nullable=False)
     language_id = Column(String,ForeignKey("languages.language_id"),primary_key=True)
