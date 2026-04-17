@@ -34,7 +34,12 @@ class DetectionMethod(enum.Enum):
 
 
 Base = declarative_base()
+"""
+ _________________
+|   Environment   |
+|_________________|
 
+"""
 class Environment(Base):
     __tablename__ = "environment"
 
@@ -88,12 +93,9 @@ class System(Base):
     region = relationship("Region",back_populates="system")  
 class SystemConnection(Base):
     __tablename__ = "system_connection"
-    __table_args__ = (
-        Index("ix_connection_source", "source_system_id"),
-        Index("ix_connection_target", "target_system_id"),
-    )
+
     
-    UniqueConstraint("source_system_id", "target_system_id")
+
     
     connection_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     source_system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
@@ -104,7 +106,6 @@ class SystemConnection(Base):
     last_scanned_at = Column(DateTime(timezone=True), nullable=True)
     connection_trust_score = Column(Float, default=1.0)
     data_sensitivity = Column(String, nullable=True)  
-    is_bidirectional = Column(Boolean, default=True)
     is_connection_deprecated = Column(Boolean, default=False)
     is_connection_endpoint_deprecated = Column(Boolean, default=False)
     status = Column(Enum(Status),default=Status.active)
@@ -116,8 +117,7 @@ class SystemConnection(Base):
     target_system = relationship("System", foreign_keys=[target_system_id], back_populates="incoming_connections")
 class Vulnerability(Base):
     __tablename__ = "vulnerability"
-    Index("ix_vuln_cve", "CVE_ID")
-    Index("ix_vuln_severity", "severity")
+
 
 
     vulnerability_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
@@ -159,14 +159,9 @@ class VulnerabilityVersion(Base):
     vulnerability = relationship("Vulnerability", back_populates="affected_versions")
 class  SystemVulnerability(Base):
     __tablename__ = "system_vulnerability"
-    __table_args__ = (
-        Index("ix_sys_vuln_system", "system_id"),
-        Index("ix_sys_vuln_vuln", "vulnerability_id"),
-    )
-    Index("ix_inference_sys_vuln", "system_vulnerability_id")
-    Index("ix_inference_source_sys", "source_system_id")#
 
-    UniqueConstraint("system_id", "vulnerability_id")
+
+
 
     system_vulnerability_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     system_id = Column(String, ForeignKey("system.system_id"), nullable=False)
@@ -187,6 +182,7 @@ class  SystemVulnerability(Base):
 class InferenceLink(Base):
     __tablename__ = "inference_link"
 
+
     inference_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     system_vulnerability_id = Column(String, ForeignKey("system_vulnerability.system_vulnerability_id"), nullable=False)
     source_system_id = Column(String, ForeignKey("system.system_id"), nullable=True)
@@ -199,15 +195,15 @@ class InferenceLink(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+    hop_count = Column(Integer, default=1)
+    path_trace = Column(JSON, nullable=True)
     system_vulnerability = relationship("SystemVulnerability", back_populates="inferences")
     source_system = relationship("System", foreign_keys=[source_system_id])
     source_vulnerability = relationship("Vulnerability", foreign_keys=[source_vulnerability_id])
     connection = relationship("SystemConnection")
 class SystemNode(Base):
     __tablename__ = "system_node"
-    __table_args__ = (
-        Index("ix_node_name_type_system", "node_name", "node_type", "system_id"),
-    )
+
 
     node_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     system_id = Column(String,ForeignKey("system.system_id"), nullable=False)
@@ -280,7 +276,7 @@ class SystemLogging(Base):
     vulnerability_id = Column(String, ForeignKey("vulnerability.vulnerability_id"), nullable=True)
 
     severity = Column(String, nullable=True)  # INFO, WARN, CRITICAL
-
+    trace_id = Column(String, nullable=True)
     message = Column(Text, nullable=False)
     metadata = Column(JSON, default=dict) 
     source = Column(String, nullable=True)  # scanner, inference_engine, user, etc.
