@@ -81,6 +81,8 @@ class System(Base):
     __tablename__ = "system"
 
     system_id   = Column(String,primary_key=True, default=lambda: str(uuid4()))
+    system_vender = Column(String,nullable=False)
+    system_product =  Column(String,nullable=False)
     system_name = Column(String, nullable=False, index=True)
     system_type = Column(String, nullable=False)
     system_version = Column(String,nullable=True)
@@ -165,19 +167,31 @@ class Vulnerability(Base):
     CVE_description = Column(String, nullable=True)
     CWE_id = Column(String, nullable=True)
 
+    exploitability_score = Column(Float,nullable=True)
+    impact_score = Column(Float,nullable=True)
 
+    obtain_all_privilege = Column(Boolean,nullable=True)
+    obtain_user_privilege = Column(Boolean,nullable=True)
+    obtain_other_privilege = Column(Boolean,nullable=True)
+
+    published_at = Column(DateTime(timezone=True),nullable=True)
+    last_modified_at  = Column(DateTime(timezone=True),nullable=True)
+    cvss_vector = Column(String,nullable=True)
     vulnerable_through_dependency= Column(Boolean, default=False)
     vulnerable_internally = Column(Boolean, default=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
+    vulnerability_vendor = Column(String,nullable=True)
+    vulnerability_product = Column(String,nullable=True)  
+
     affected_versions = relationship("VulnerabilityVersion", back_populates="vulnerability")
     systems = relationship("SystemVulnerability", back_populates="vulnerability")
     inferences = relationship("InferenceLink", back_populates="source_vulnerability")
     stats = relationship("VulnerabilityStats",back_populates="vulnerability", uselist=False)
     content = relationship("VulnerabilityContent",back_populates="vulnerability", uselist=False)
-
+    description = Column(String)
 """
  _______________________
 |  VulnerabilityContent |

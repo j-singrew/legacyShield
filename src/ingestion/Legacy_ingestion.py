@@ -1,6 +1,6 @@
 import os 
 from ..prompt_template import SouthAfrica_COBOL_prompt_template as  vulnerability
-from config import logConfig,config,exception
+from config import appConfig, logConfig,exception
 CustomException = exception.MyCustomException
 from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -14,7 +14,7 @@ try:
     
     model=model_name,
 
-    max_tokens=config.MAX_TOKENS,
+    max_tokens=appConfig.MAX_TOKENS,
 
     timeout=30,
 
