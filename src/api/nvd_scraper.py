@@ -1,57 +1,31 @@
+from config import logConfig, exception
 import requests
 import os
 
-NISP_API = os.getenv("NISP_API")
-url = "https://services.nvd.nist.gov/rest/json/cves/2.0"
+log_message = logConfig.log_message
+CustomException = exception.MyCustomException
 
-headers = {
-    "apiKey": NISP_API
-}
+def nvd_scraper()-> dict:
+    log_message("Initialising function call to nvd_scraper()")
+    try:
+        log_message("Executing NISP API request")
+        NISP_API = os.getenv("NISP_API")
+        url = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
-params = {
-    "resultsPerPage": 1
-}
+        headers = {
+            "apiKey": NISP_API
+        }
 
-
-res = requests.get(url, headers=headers, params=params)
-data = res.json()
-print(data)
-
-"""
-{
-'resultsPerPage': 1,
-'startIndex': 0,
-'totalResults': 345102, 
-'format': 'NVD_CVE', 
-'version': '2.0', 
-'timestamp': '2026-04-17T20:33:21.593',
-'vulnerabilities': [{'cve': {'id': 'CVE-1999-0095', 
-'sourceIdentifier': 'cve@mitre.org', 
-'published': '1988-10-01T04:00:00.000', 
-'lastModified': '2026-04-16T00:27:16.627', 
-'vulnStatus': 'Modified', 
-'cveTags': [], 
-'descriptions': [{'lang': 'en', 'value': 
-'The debug command in Sendmail is enabled, allowing attackers to execute commands as root.'}, 
-{'lang': 'es', 
-'value': 'El comando de depuración de Sendmail está activado, permitiendo a atacantes ejecutar comandos como root.'}], 
-'metrics': {'cvssMetricV2': [{'source': 'nvd@nist.gov', 'type': 'Primary', 'cvssData': {'version': '2.0', 'vectorString': 'AV:N/AC:L/Au:N/C:C/I:C/A:C', 'baseScore': 10.0, 'accessVector': 'NETWORK', 'accessComplexity': 'LOW', 'authentication': 'NONE', 'confidentialityImpact': 'COMPLETE', 'integrityImpact': 'COMPLETE', 'availabilityImpact': 'COMPLETE'}, 'baseSeverity': 'HIGH', 'exploitabilityScore': 10.0, 'impactScore': 10.0, 'acInsufInfo': False, 'obtainAllPrivilege': True, 'obtainUserPrivilege': False, 'obtainOtherPrivilege': False, 'userInteractionRequired': False}]}, 'weaknesses': [{'source': 'nvd@nist.gov', 'type': 'Primary', 'description': [{'lang': 'en', 'value': 'NVD-CWE-Other'}]}], 'configurations': [{'nodes': [{'operator': 'OR', 'negate': False, 'cpeMatch': [{'vulnerable': True, 'criteria': 'cpe:2.3:a:eric_allman:sendmail:5.58:*:*:*:*:*:*:*', 'matchCriteriaId': '1D07F493-9C8D-44A4-8652-F28B46CBA27C'}]}]}], 'references': [{'url': 'http://seclists.org/fulldisclosure/2019/Jun/16', 'source': 'cve@mitre.org'}, {'url': 'http://www.openwall.com/lists/oss-security/2019/06/05/4', 
-'source': 'cve@mitre.org'}, 
-{'url': 'http://www.openwall.com/lists/oss-security/2019/06/06/1', 
-'source': 'cve@mitre.org'}, {'url': 'http://www.osvdb.org/195', 
-'source': 'cve@mitre.org'}, 
-{'url': 'http://www.securityfocus.com/bid/1', 
-'source': 'cve@mitre.org'}, 
-{'url': 'http://seclists.org/fulldisclosure/2019/Jun/16', 
-'source': 'af854a3a-2127-422b-91ae-364da2661108'}, 
-{'url': 'http://www.openwall.com/lists/oss-security/2019/06/05/4', 
-'source': 'af854a3a-2127-422b-91ae-364da2661108'}, 
-{'url': 'http://www.openwall.com/lists/oss-security/2019/06/06/1', 
-'source': 'af854a3a-2127-422b-91ae-364da2661108'}, 
-{'url': 'http://www.osvdb.org/195', 
-'source': 'af854a3a-2127-422b-91ae-364da2661108'}, 
-{'url': 'http://www.securityfocus.com/bid/1', 
-'source': 'af854a3a-2127-422b-91ae-364da2661108'}]}}]}
+        params = {
+            "resultsPerPage": 2
+        }
 
 
-"""
+        res = requests.get(url, headers=headers, params=params)
+        data = res.json()
+        log_message("Ending NISP API request")
+        return data
+    except Exception as e:
+        log_message(f"Error occurred while fetching NISP data: {e}")
+        raise CustomException("NISP API content fetching failed") from e
+

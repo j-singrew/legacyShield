@@ -1,4 +1,4 @@
-from config import logConfig,config,exception
+from config import appConfig, logConfig,exception
 from google import genai
 
 log_message = logConfig.log_message
@@ -27,7 +27,7 @@ def gemini_api_call(contents:str) -> str:
     """
     try:
         response = CLIENT.models.generate_content(
-            model=config.MODEL_NAME,
+            model=appConfig.MODEL_NAME,
             contents=contents
         )
         log_message("Content generated using Google GenAI")
