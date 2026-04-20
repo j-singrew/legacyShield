@@ -17,7 +17,7 @@ def nvd_scraper()-> dict:
         }
 
         params = {
-            "resultsPerPage": 2
+            "resultsPerPage": 500
         }
 
 

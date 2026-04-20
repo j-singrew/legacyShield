@@ -2,26 +2,43 @@ from config import logConfig,exception
 
 log_message = logConfig.log_message
 CustomException = exception.MyCustomException
+"""
+validation layer (cvss range, required fields)
+enum normalization (severity mapping)
+safe defaults for missing values
+list handling for patterns
+deduplication step
 
-def normalise(data:dict):
+"""
+def data_exctraction(data):
     data_dict = [data]
-    print(data)
+    results = []
     for dataset in data_dict:
-        for vuln in dataset["vulnerabilities"]:
-            cve = vuln["cve"]
-            cve_id = cve["id"]
-            language = cve["descriptions"][0]['lang']
-            description = cve["descriptions"][0]["value"]
-            source = 
-            
 
+        for vuln in dataset.get("vulnerabilities",[]):
+            cve = vuln.get("cve")
 
+            metrics = cve.get("metrics",{}).get("cvssMetricV2", [])
+            cvss = metrics[0] if metrics else {}
 
+            cvss_data = cvss.get("cvssData", {})
 
-            print(cve_id ,language,description)
-        
+            patterns = []
+            for node in cve.get("configurations", []):
+                for n in node.get("nodes", []):
+                    for match in n.get("cpeMatch", []):
+                        patterns.append(match.get("criteria"))
 
-
+            results.append({
+                "cve_id": cve.get("id"),
+                "language": cve.get("descriptions", [{}])[0].get("lang"),
+                "cvss_score": cvss_data.get("baseScore"),
+                "severity": cvss.get("baseSeverity"),
+                "description": cve.get("descriptions", [{}])[0].get("value"),
+                "vulnerable_pattern": patterns,
+                "source": cvss.get("source")
+            })
+    return results
 
 
 
