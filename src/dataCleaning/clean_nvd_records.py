@@ -2,6 +2,7 @@ from config import logConfig,exception
 
 log_message = logConfig.log_message
 CustomException = exception.MyCustomException
+
 """
 validation layer (cvss range, required fields)
 enum normalization (severity mapping)
@@ -10,6 +11,9 @@ list handling for patterns
 deduplication step
 
 """
+def invalid_record(cve_id,message,error_item=None):
+    invalid_records.append({"id":cve_id,"reason":message,"Error_item":error_item})
+
 def data_exctraction(data):
     data_dict = [data]
     results = []
@@ -40,6 +44,59 @@ def data_exctraction(data):
             })
     return results
 
+def validate_extracted(record):
+    return record["cve_id"] is not None and record["cvss_score"] is not None and record["description"] is not None and record["vulnerable_pattern"] is not None and record["source"] is not None
+
+invalid_records = []
+valid_records = []
+def data_cleaning(data):
+
+    for vul in data:
+
+        if not validate_extracted(vul):
+            invalid_record(vul.get("cve_id"),"Invalid cve structure")
+            continue
+
+        if not  0 <= vul.get("cvss_score") and vul.get("cvss_score") >= 10:
+            invalid_record(vul.get("cve_id"),"cvss_score is incorrect",vul.get("cvss_score"))
+            continue
+        valid_records.append(vul)
+    return {"Valid":valid_records,"Invalid":invalid_records}
 
 
+
+
+
+
+
+            
+
+
+
+
+        
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
 

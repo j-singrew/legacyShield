@@ -10,7 +10,9 @@ def main():
     data = nvd_scraper.nvd_scraper()
     log_message("End nvd_scraper")
     cls =  clean_nvd_records.data_exctraction(data)
-    print(cls)
+    cleaning = clean_nvd_records.data_cleaning(cls)
+    print(cleaning)
+    
 
  
     
