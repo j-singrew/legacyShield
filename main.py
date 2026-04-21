@@ -2,6 +2,7 @@ from config import logConfig, exception
 from src.api import nvd_scraper
 from src.dataCleaning import clean_nvd_records
 from  src.chromaDB import knowledge_builder
+
 log_message = logConfig.log_message
 CustomException = exception.MyCustomException
 

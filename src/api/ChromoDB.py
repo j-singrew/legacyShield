@@ -1,5 +1,5 @@
 import  chromadb
-from legacyShield.config import appConfig
+from config import appConfig
 
 client = chromadb.CloudClient(
     api_key=appConfig.CHROMO_API_KEY,
