@@ -1,11 +1,8 @@
 import  chromadb
-from chromadb.config import DEFAULT_TENANT ,DEFAULT_DATABASE,Settings
+from legacyShield.config import appConfig
 
-
-client  = chromadb.PersistentClient(
-    path="./chromaDb",
-    settings=Settings(),
-    tenant=DEFAULT_TENANT,
-    database=DEFAULT_DATABASE,
+client = chromadb.CloudClient(
+    api_key=appConfig.CHROMO_API_KEY,
+    tenant=appConfig.TENENT,
+    database=appConfig.CHROMO_DB
 )
-

@@ -1,6 +1,5 @@
-from config import logConfig, exception
+from config import logConfig, exception,appConfig
 import requests
-import os
 
 log_message = logConfig.log_message
 CustomException = exception.MyCustomException
@@ -9,7 +8,7 @@ def nvd_scraper()-> dict:
     log_message("Initialising function call to nvd_scraper()")
     try:
         log_message("Executing NISP API request")
-        NISP_API = os.getenv("NISP_API")
+        NISP_API = appConfig.NISP_API 
         url = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
         headers = {
