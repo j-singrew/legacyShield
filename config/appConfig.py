@@ -13,6 +13,7 @@ class Settings:
     CHROMO_API_KEY = os.getenv("Chromo_DB_API_KEY")
     TENENT = os.getenv("Tenant")
     CHROMO_DB = os.getenv("Chromo_DB")
+    VULNERABILITY_Collection = os.get("COLLECTION")
 
 
 
