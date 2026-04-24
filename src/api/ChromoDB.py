@@ -1,8 +1,10 @@
 import  chromadb
-from config import appConfig
+from config.appConfig import settings
+
+app = settings
 
 client = chromadb.CloudClient(
-    api_key=appConfig.CHROMO_API_KEY,
-    tenant=appConfig.TENENT,
-    database=appConfig.CHROMO_DB
+    tenant=app.TENENT,
+    database=app.CHROMO_DB,
+    api_key=app.CHROMO_API_KEY
 )

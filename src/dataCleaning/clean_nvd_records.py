@@ -47,6 +47,15 @@ def data_exctraction(data):
 def validate_extracted(record):
     return record["cve_id"] is not None and record["cvss_score"] is not None and record["description"] is not None and record["vulnerable_pattern"] is not None and record["source"] is not None
 
+def prepare_chroma_batch(data_dict):
+    ids,docs,metas = [],[],[]
+
+    for dataset in data_dict:
+
+        for vuln in dataset
+
+
+
 invalid_records = []
 valid_records = []
 def data_cleaning(data):
@@ -61,6 +70,9 @@ def data_cleaning(data):
             invalid_record(vul.get("cve_id"),"cvss_score is incorrect",vul.get("cvss_score"))
             continue
         valid_records.append(vul)
+
+    chroma_ids,chroma_docs,chroma_metas = prepare_chroma_batch(valid_records)
+    
     return {"Valid":valid_records,"Invalid":invalid_records}
 
 
