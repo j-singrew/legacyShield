@@ -11,9 +11,10 @@ def main():
     data = nvd_scraper.nvd_scraper()
     log_message("End nvd_scraper")
     clr =  clean_nvd_records.data_exctraction(data)
-    data_cleaning = clean_nvd_records.data_cleaning(clr)
+    chromo_data = clean_nvd_records.data_cleaning(clr)
     
-    ChromoDB_input = knowledge_builder.knowledge_base_builder(data_cleaning)
+    ChromoDB_input = knowledge_builder.knowledge_base_builder(chromo_data)
+
     
 
     

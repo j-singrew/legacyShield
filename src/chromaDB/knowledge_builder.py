@@ -5,19 +5,24 @@ log_message = logConfig.log_message
 CustomException = exception.MyCustomException
 
 client = ChromoDB.client
-collection = appConfig.settings.VULNERABILITY_Collection
+collection_name = appConfig.settings.VULNERABILITY_Collection
+
+collection = client.get_collection(name=collection_name)
+
+
 
 def knowledge_base_builder(records):
-
-    print("records",records)
-
 
 
 
     collection.add(
-        
-
+        ids = records["ids"],
+        documents = records["docs"],
+        metadatas= records["metas"]
     )
+
+    return "collextion added successfull"
+
 
 
 

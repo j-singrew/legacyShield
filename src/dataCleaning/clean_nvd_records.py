@@ -3,14 +3,6 @@ from config import logConfig,exception
 log_message = logConfig.log_message
 CustomException = exception.MyCustomException
 
-"""
-validation layer (cvss range, required fields)
-enum normalization (severity mapping)
-safe defaults for missing values
-list handling for patterns
-deduplication step
-
-"""
 def invalid_record(cve_id,message,error_item=None):
     invalid_records.append({"id":cve_id,"reason":message,"Error_item":error_item})
 
@@ -51,13 +43,46 @@ def prepare_chroma_batch(data_dict):
     ids,docs,metas = [],[],[]
 
     for dataset in data_dict:
+            id = dataset.get("cve_id")
 
-        for vuln in dataset
+            documents=    f"""
+                    Vulnerability: {id}
+                    Description: {dataset.get("description")}
+                    Severity: {dataset.get("severity")}
+                    Pattern: {dataset.get("vulnerable_pattern")}
+                    Language: {dataset.get("language")}
+            """
+            
+        
+
+            metadatas={
+                "severity": dataset.get("severity"),
+                "cvss_score": dataset.get("cvss_score"),
+                "source": dataset.get("source")
+            }
+    
+
+            
+
+            ids.append(id)
+            docs.append(documents)
+            metas.append(metadatas)
+    print(documents)
+    print(metas)
+    return ids,docs,metas 
+
+
+
 
 
 
 invalid_records = []
 valid_records = []
+"""
+
+NB: Must handle invalid  records
+
+"""
 def data_cleaning(data):
 
     for vul in data:
@@ -73,7 +98,7 @@ def data_cleaning(data):
 
     chroma_ids,chroma_docs,chroma_metas = prepare_chroma_batch(valid_records)
     
-    return {"Valid":valid_records,"Invalid":invalid_records}
+    return {"ids":chroma_ids,"docs":chroma_docs,"metas":chroma_metas}
 
 
 
