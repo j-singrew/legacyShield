@@ -1,11 +1,10 @@
 import  chromadb
-from chromadb.config import DEFAULT_TENANT ,DEFAULT_DATABASE,Settings
+from config.appConfig import settings
 
+app = settings
 
-client  = chromadb.PersistentClient(
-    path="./chromaDb",
-    settings=Settings(),
-    tenant=DEFAULT_TENANT,
-    database=DEFAULT_DATABASE,
+client = chromadb.CloudClient(
+    tenant=app.TENENT,
+    database=app.CHROMO_DB,
+    api_key=app.CHROMO_API_KEY
 )
-
