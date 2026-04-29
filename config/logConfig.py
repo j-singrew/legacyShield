@@ -1,7 +1,7 @@
 import logging
-from google import genai
+
 logging.basicConfig(
-    filename='app.log',
+    filename='logs/app.log',
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s'
 )

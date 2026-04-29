@@ -1,34 +1,17 @@
 import os 
-from ..prompt_template import SouthAfrica_COBOL_prompt_template as  vulnerability
-from config import appConfig, logConfig,exception
+from ..prompt_templates import SouthAfrica_COBOL_prompt_template as  vulnerability
+from config import  logConfig,exception
 CustomException = exception.MyCustomException
 from langchain_google_genai import ChatGoogleGenerativeAI
+from ingestion_config import GenAI
 
 log_message = logConfig.log_message
 
 model_name= os.getenv("MODEL_NAME")
 
 
-try:
-    model = ChatGoogleGenerativeAI(
-    
-    model=model_name,
 
-    max_tokens=appConfig.MAX_TOKENS,
-
-    timeout=30,
-
-    max_retries=2,
-
-    )
-
-
-    log_message("ChatGoogleGenerativeAI model initialized successfully")
-except Exception as e:
-    log_message(f"Error occurred while initializing ChatGoogleGenerativeAI model: {e}")
-    raise CustomException("ChatGoogleGenerativeAI model initialization failed") from e
-
-def analyze_cobol_code(cobol_code:str) -> str:
+def analyse_cobol_code(cobol_code:str) -> str:
     """
     Analyzes the provided COBOL code for potential vulnerabilities using the Google GenAI API.
 
@@ -45,7 +28,7 @@ def analyze_cobol_code(cobol_code:str) -> str:
     log_message("Created messages for Google GenAI API invocation")
     try:
         log_message("Invoking Google GenAI API to analyze COBOL code for vulnerabilities")
-        ai_msg = model.invoke(messages)    
+        ai_msg = GenAI.invoke(messages)    
         log_message("Successfully received response from Google GenAI API")
         return ai_msg.content
     except Exception as e:
@@ -87,5 +70,5 @@ COBOL_CODE = """
            ADD 1 TO WS-TOTAL
 """
 
-ai_c = analyze_cobol_code(COBOL_CODE)
-print(ai_c)
+cobolt_analyser = analyse_cobol_code(COBOL_CODE)
+print(cobolt_analyser )
