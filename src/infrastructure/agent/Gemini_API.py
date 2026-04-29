@@ -5,14 +5,15 @@ log_message = logConfig.log_message
 CustomException = exception.MyCustomException
 
 try:
-    CLIENT = genai.Client()
     log_message("Google GenAI client initialized")
+    client = genai.Client()
+
 except Exception as e:
     log_message(f"Error occurred while initializing Google GenAI client: {e}")
     raise CustomException("Gemini API initialization error") from e
 
 
-def gemini_api_call(contents:str) -> str:
+def gemini_Api(contents:str) -> str:
     """
     
     Calls the Google GenAI API to generate content based on the provided input.
@@ -26,7 +27,7 @@ def gemini_api_call(contents:str) -> str:
         CustomException: If there is a specific error related to the Gemini API, a CustomException will be raised with a relevant message.
     """
     try:
-        response = CLIENT.models.generate_content(
+        response =  client.models.generate_content(
             model=appConfig.MODEL_NAME,
             contents=contents
         )
@@ -36,3 +37,6 @@ def gemini_api_call(contents:str) -> str:
     except Exception as e:
         log_message(f"Error occurred while generating content: {e}")
         raise CustomException("Gemini API content generation  failed") from e
+    
+
+

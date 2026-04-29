@@ -1,7 +1,9 @@
+from Infrastructure.vector_db import knowledge_builder
 from config import logConfig, exception
-from src.api import nvd_scraper
+from Infrastructure.vulnerability_scrapper import nvd_scraper
 from src.dataCleaning import clean_nvd_records
-from  src.chromaDB import knowledge_builder,retrieval_test
+from  Infrastructure.vector_db import retrieval_test
+from  src.pipline import piplines
 
 log_message = logConfig.log_message
 CustomException = exception.MyCustomException
@@ -18,11 +20,12 @@ def main():
     log_message("End data_cleaning")   
     log_message("Running knowledge_base_builder")
     ChromoDB_input = knowledge_builder.knowledge_base_builder(chromo_data)
-    print(ChromoDB_input)
+
     log_message("End knowledge_base_builder")
     retrieval = retrieval_test.retrieval()
-    log_message()
-    print("RETRIEVAL: ",retrieval)
+    log_message("retrieval")
+    #path = ""
+    #pipline = piplines.Cobolpipline(path)
 
     
 

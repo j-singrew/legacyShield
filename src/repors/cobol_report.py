@@ -5,6 +5,7 @@ CustomException = exception.MyCustomException
 
 
 def COBOL_REPORT(File):
+    pass
 
     
 
