@@ -2,8 +2,7 @@ import os
 from ..prompt_templates import SouthAfrica_COBOL_prompt_template as  vulnerability
 from config import  logConfig,exception
 CustomException = exception.MyCustomException
-from langchain_google_genai import ChatGoogleGenerativeAI
-from ingestion_config import GenAI
+from src.ingestion.ingestion_config import GeminiAPI
 
 log_message = logConfig.log_message
 
@@ -28,7 +27,7 @@ def analyse_cobol_code(cobol_code:str) -> str:
     log_message("Created messages for Google GenAI API invocation")
     try:
         log_message("Invoking Google GenAI API to analyze COBOL code for vulnerabilities")
-        ai_msg = GenAI.invoke(messages)    
+        ai_msg = GeminiAPI.invoke(messages)    
         log_message("Successfully received response from Google GenAI API")
         return ai_msg.content
     except Exception as e:
