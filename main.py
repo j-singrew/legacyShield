@@ -1,8 +1,7 @@
-from Infrastructure.vector_db import knowledge_builder
 from config import logConfig, exception
-from Infrastructure.vulnerability_scrapper import nvd_scraper
+from src.infrastructure.vulnerability_scrapper import nvd_scraper
 from src.dataCleaning import clean_nvd_records
-from  Infrastructure.vector_db import retrieval_test
+from  src.infrastructure.vector_db import chromo_functions
 from  src.pipline import piplines
 
 log_message = logConfig.log_message
@@ -19,10 +18,10 @@ def main():
     chromo_data = clean_nvd_records.data_cleaning(clr)
     log_message("End data_cleaning")   
     log_message("Running knowledge_base_builder")
-    ChromoDB_input = knowledge_builder.knowledge_base_builder(chromo_data)
+    ChromoDB_input = chromo_functions.knowledge_base_builder(chromo_data)
 
     log_message("End knowledge_base_builder")
-    retrieval = retrieval_test.retrieval()
+    retrieval = chromo_functions.retrieval()
     log_message("retrieval")
     #path = ""
     #pipline = piplines.Cobolpipline(path)
