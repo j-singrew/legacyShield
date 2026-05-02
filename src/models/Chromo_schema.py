@@ -1,14 +1,10 @@
 from uuid import uuid4
-
 from sqlalchemy import (
     Column, String, Float, DateTime
 )
-
-from sqlalchemy.orm import declarative_base
+from src.db.base import Base
 from sqlalchemy.sql import func
 
-
-Base = declarative_base()
 
 
 class   VulnerabilityInternal(Base):
