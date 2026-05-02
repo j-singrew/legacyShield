@@ -5,9 +5,10 @@ from sqlalchemy import (
     Column, String, Integer, Float, Boolean, ForeignKey, Text, JSON, DateTime, Enum, Index
 )
 
-from sqlalchemy.orm import relationship,declarative_base
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
+from src.db.base import Base
 
 """
  ________________
@@ -45,7 +46,7 @@ class Direction(enum.Enum):
     one_way = "ONE_WAY"
     bidirectional = "BIDIRECTIONAL"
 
-Base = declarative_base()
+
 """
  _________________
 |   Environment   |
@@ -387,7 +388,7 @@ class SystemLogging(Base):
     severity = Column(String, nullable=True)  # INFO, WARN, CRITICAL
     trace_id = Column(String, nullable=True)
     message = Column(Text, nullable=False)
-    metadata = Column(JSON, default=dict) 
+    meta_data = Column(JSON, default=dict) 
     source = Column(String, nullable=True)  # scanner, inference_engine, user, etc.
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())

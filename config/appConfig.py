@@ -14,6 +14,8 @@ class Settings:
     TENENT = os.getenv("Tenant")
     CHROMO_DB = os.getenv("Chromo_DB")
     VULNERABILITY_Collection = os.getenv("COLLECTION")
+    URL = os.getenv("DATABASE_URL")
+    
 
 
 

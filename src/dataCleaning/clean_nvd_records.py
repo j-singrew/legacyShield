@@ -49,6 +49,11 @@ def data_exctraction(data):
     log_message("Exit data extraction primary loop")
     return results
 
+def is_relevant(record):
+    keywords = ["cobol", "pli", "rpg", "mainframe", "ibm", "as400"]
+    text = record["description"].lower()
+    return any(k in text for k in keywords)
+
 
 def prepare_chroma_batch(data_dict):
     log_message("Chromo batch initialisation")
