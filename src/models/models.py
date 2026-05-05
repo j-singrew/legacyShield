@@ -159,9 +159,12 @@ class Vulnerability(Base):
     inferred = Column(Boolean, default=False)
     confidence_score = Column(Float, default=0)
     description = Column(String, nullable=False)
-    vulnerability_type = Column(String, nullable=False)  
+
+    #Fix this vanerbality type must pass actual type data
+    vulnerability_type = Column(String, nullable=True)  
     severity = Column(String, nullable=True) 
     cvss_score = Column(Float, nullable=True)
+    language = Column(String,nullable=True)
 
     # NEW FIELDS
     CVE_id = Column(String, nullable=True)
@@ -192,7 +195,7 @@ class Vulnerability(Base):
     inferences = relationship("InferenceLink", back_populates="source_vulnerability")
     stats = relationship("VulnerabilityStats",back_populates="vulnerability", uselist=False)
     content = relationship("VulnerabilityContent",back_populates="vulnerability", uselist=False)
-    description = Column(String)
+
 """
  _______________________
 |  VulnerabilityContent |
@@ -210,6 +213,7 @@ class VulnerabilityContent(Base):
     )
 
     vulnerable_code = Column(String, nullable=True)
+    vulnerability_pattern = Column(String, nullable=True)
     patched_code = Column(String, nullable=True)
     remediation  = Column(String, nullable=True)
     patch_diff = Column(String, nullable=True)
