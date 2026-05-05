@@ -4,7 +4,7 @@ from sqlalchemy.orm import sessionmaker
 
 engine = create_engine(appConfig.settings.URL)
 
-def currentSession():
-    return sessionmaker(bind=engine)
 
-session = currentSession()
+Session= sessionmaker(bind=engine)
+
+session = Session()

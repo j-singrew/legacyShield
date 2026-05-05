@@ -159,7 +159,9 @@ class Vulnerability(Base):
     inferred = Column(Boolean, default=False)
     confidence_score = Column(Float, default=0)
     description = Column(String, nullable=False)
-    vulnerability_type = Column(String, nullable=False)  
+
+    #Fix this vanerbality type must pass actual type data
+    vulnerability_type = Column(String, nullable=True)  
     severity = Column(String, nullable=True) 
     cvss_score = Column(Float, nullable=True)
     language = Column(String,nullable=True)
