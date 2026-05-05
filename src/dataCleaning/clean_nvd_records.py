@@ -54,6 +54,23 @@ def is_relevant(record):
     text = record["description"].lower()
     return any(k in text for k in keywords)
 
+def perpare_db_batch(data_dict):
+    log_message("db batch initialisation")
+    cve_batch = []
+    for dataset in data_dict:
+        cve_id = dataset.get("cve_id")
+        Description = dataset.get("description")
+        Severity = dataset.get("severity")
+        Pattern = dataset.get("vulnerable_pattern")
+        Language = dataset.get("language")
+        cvss_score = dataset.get("cvss_score")
+        source = dataset.get("source")
+        cve_batch.append({"cve_id":cve_id,"Description":Description,"Severity":Severity,"Pattern":Pattern,"Language":Language,"cvss_score":cvss_score,"source":source})
+
+    return cve_batch
+
+        
+
 
 def prepare_chroma_batch(data_dict):
     log_message("Chromo batch initialisation")
@@ -84,8 +101,6 @@ def prepare_chroma_batch(data_dict):
             ids.append(id)
             docs.append(documents)
             metas.append(metadatas)
-    print(documents)
-    print(metas)
     log_message("Chromo batch initialisation complete")
     return ids,docs,metas 
 
@@ -115,8 +130,12 @@ def data_cleaning(data):
         valid_records.append(vul)
     log_message("prepare chromo batch data")
     chroma_ids,chroma_docs,chroma_metas = prepare_chroma_batch(valid_records)
-    log_message("end chromo batch data")   
-    return {"ids":chroma_ids,"docs":chroma_docs,"metas":chroma_metas}
+    log_message("end chromo batch data")  
+    log_message("prepare db batch")
+    db_batch = perpare_db_batch(valid_records)
+    log_message("end db batch")    
+
+    return {"ids":chroma_ids,"docs":chroma_docs,"metas":chroma_metas},db_batch
 
 
 

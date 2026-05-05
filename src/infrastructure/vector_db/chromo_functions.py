@@ -7,6 +7,7 @@ CustomException = exception.MyCustomException
 client = Chromo_client
 collections = collection
 
+#example retrieval 
 def retrieval():
     return (collections.query(
         query_texts=["BuildDisk program on NeXT systems before 2.0 does not prompt users for the root password, which allows local users to gain root privileges."],
