@@ -167,9 +167,9 @@ class Vulnerability(Base):
     language = Column(String,nullable=True)
 
     # NEW FIELDS
-    CVE_id = Column(String, nullable=True)
+    CVE_id = Column(String, nullable=True, unique=True)
     CVE_description = Column(String, nullable=True)
-    CWE_id = Column(String, nullable=True)
+    CWE_id = Column(String, nullable=True, unique=True)
 
     exploitability_score = Column(Float,nullable=True)
     impact_score = Column(Float,nullable=True)
@@ -189,7 +189,6 @@ class Vulnerability(Base):
 
     vulnerability_vendor = Column(String,nullable=True)
     vulnerability_product = Column(String,nullable=True)  
-
     affected_versions = relationship("VulnerabilityVersion", back_populates="vulnerability")
     systems = relationship("SystemVulnerability", back_populates="vulnerability")
     inferences = relationship("InferenceLink", back_populates="source_vulnerability")
