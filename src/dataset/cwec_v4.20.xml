@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?><Weakness_Catalog Name="CWE" Version="4.20" Date="2026-04-30" xmlns="http://cwe.mitre.org/cwe-7" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://cwe.mitre.org/cwe-7 http://cwe.mitre.org/data/xsd/cwe_schema_v7.3.xsd" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<?xml version="1.0" encoding="UTF-8"?>
+<Weakness_Catalog Name="CWE" Version="4.20" Date="2026-04-30" xmlns="http://cwe.mitre.org/cwe-7" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://cwe.mitre.org/cwe-7 http://cwe.mitre.org/data/xsd/cwe_schema_v7.3.xsd" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 	<Weaknesses>
       <Weakness ID="1004" Name="Sensitive Cookie Without 'HttpOnly' Flag" Abstraction="Variant" Structure="Simple" Status="Incomplete" Diagram="/data/images/CWE-1004-Diagram.png">
          <Description>The product uses a cookie to store sensitive information, but the cookie is not marked with the HttpOnly flag.</Description>
@@ -93,7 +94,7 @@
             </Observed_Example>
          </Observed_Examples>
          <References>
-            <Reference External_Reference_ID="REF-2"/>
+            <Reference External_Reference_ID="REF-2"/>why 
             <Reference External_Reference_ID="REF-3"/>
             <Reference External_Reference_ID="REF-4"/>
             <Reference External_Reference_ID="REF-5"/>
@@ -189,6 +190,7 @@
 				</Modification>
          </Content_History>
       </Weakness>
+      
       <Weakness ID="1007" Name="Insufficient Visual Distinction of Homoglyphs Presented to User" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product displays information or identifiers to a user, but the display mechanism does not make it easy for the user to distinguish between visually similar or identical glyphs (homoglyphs), which may cause the user to misinterpret a glyph and perform an unintended, insecure action.</Description>
          <Extended_Description>
@@ -418,6 +420,7 @@
 				</Modification>
          </Content_History>
       </Weakness>
+      
       <Weakness ID="102" Name="Struts: Duplicate Validation Forms" Abstraction="Variant" Structure="Simple" Status="Incomplete">
          <Description>The product uses multiple validation forms with the same name, which might cause the Struts Validator to validate a form that the programmer does not expect.</Description>
          <Extended_Description>If two validation forms have the same name, the Struts Validator arbitrarily chooses one of the forms to use for input validation and discards the other. This decision might not correspond to the programmer's expectations, possibly leading to resultant weaknesses. Moreover, it indicates that the validation logic is not up-to-date, and can indicate that other, more subtle validation errors are present.</Extended_Description>
@@ -185910,6 +185913,7 @@ without any feedback, perhaps due to resource constraints.</xhtml:p></Intro_Text
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="622" Name="Improper Validation of Function Hook Arguments" Abstraction="Variant" Structure="Simple" Status="Draft">
          <Description>The product adds hooks to user-accessible API functions, but it does not properly validate the arguments. This could lead to resultant vulnerabilities.</Description>
          <Extended_Description>Such hooks can be used in defensive software that runs with privileges, such as anti-virus or firewall, which hooks kernel calls. When the arguments are not validated, they could be used to bypass the protection scheme or attack the product itself.</Extended_Description>
@@ -186109,6 +186113,7 @@ without any feedback, perhaps due to resource constraints.</xhtml:p></Intro_Text
             <Previous_Entry_Name Date="2012-10-30">Unvalidated Function Hook Arguments</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="623" Name="Unsafe ActiveX Control Marked Safe For Scripting" Abstraction="Variant" Structure="Simple" Status="Draft">
          <Description>An ActiveX control is intended for restricted use, but it has been marked as safe-for-scripting.</Description>
          <Extended_Description>This might allow attackers to use dangerous functionality via a web page that accesses the control, which can lead to different resultant vulnerabilities, depending on the control's behavior.</Extended_Description>
@@ -186320,6 +186325,7 @@ without any feedback, perhaps due to resource constraints.</xhtml:p></Intro_Text
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="624" Name="Executable Regular Expression Error" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product uses a regular expression that either (1) contains an executable component with user-controlled inputs, or (2) allows a user to enable execution by inserting pattern modifiers.</Description>
          <Extended_Description>Case (2) is possible in the PHP preg_replace() function, and possibly in other languages when a user-controlled input is inserted into a string that is later parsed as a regular expression.</Extended_Description>
@@ -186531,6 +186537,7 @@ without any feedback, perhaps due to resource constraints.</xhtml:p></Intro_Text
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="625" Name="Permissive Regular Expression" Abstraction="Base" Structure="Simple" Status="Draft">
          <Description>The product uses a regular expression that does not sufficiently restrict the set of allowed values.</Description>
          <Extended_Description>
@@ -186837,6 +186844,7 @@ without any feedback, perhaps due to resource constraints.</xhtml:p></Intro_Text
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="626" Name="Null Byte Interaction Error (Poison Null Byte)" Abstraction="Variant" Structure="Simple" Status="Draft">
          <Description>The product does not properly handle null bytes or NUL characters when passing data between different representations or components.</Description>
          <Extended_Description>
@@ -187039,6 +187047,7 @@ without any feedback, perhaps due to resource constraints.</xhtml:p></Intro_Text
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="627" Name="Dynamic Variable Evaluation" Abstraction="Variant" Structure="Simple" Status="Incomplete">
          <Description>In a language where the user can influence the name of a variable at runtime, if the variable names are not controlled, an attacker can read or write to arbitrary variables, or access arbitrary functions.</Description>
          <Extended_Description>The resultant vulnerabilities depend on the behavior of the application, both at the crossover point and in any control/data flow that is reachable by the related variables or functions.</Extended_Description>
@@ -187253,6 +187262,7 @@ without any feedback, perhaps due to resource constraints.</xhtml:p></Intro_Text
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="628" Name="Function Call with Incorrectly Specified Arguments" Abstraction="Base" Structure="Simple" Status="Draft">
          <Description>The product calls a function, procedure, or routine with arguments that are not correctly specified, leading to always-incorrect behavior and resultant weaknesses.</Description>
          <Extended_Description>
@@ -187523,6 +187533,7 @@ without any feedback, perhaps due to resource constraints.</xhtml:p></Intro_Text
             <Previous_Entry_Name Date="2008-04-11">Incorrectly Specified Arguments</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="636" Name="Not Failing Securely ('Failing Open')" Abstraction="Class" Structure="Simple" Status="Draft">
          <Description>When the product encounters an error condition or failure, its design requires it to fall back to a state that is less secure than other options that are available, such as selecting the weakest encryption algorithm or using the most permissive access control restrictions.</Description>
          <Extended_Description>By entering a less secure state, the product inherits the weaknesses associated with that state, making it easier to compromise. At the least, it causes administrators to have a false sense of security. This weakness typically occurs as a result of wanting to "fail functional" to minimize administration and support costs, instead of "failing safe."</Extended_Description>
@@ -239199,6 +239210,7 @@ intended arguments, options, or switches within that command string.</Descriptio
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="915" Name="Improperly Controlled Modification of Dynamically-Determined Object Attributes" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product receives input from an upstream component that specifies multiple attributes, properties, or fields that are to be initialized or updated in an object, but it does not properly control which attributes can be modified.</Description>
          <Extended_Description>
@@ -239293,6 +239305,7 @@ intended arguments, options, or switches within that command string.</Descriptio
                <Description>Refactor the code so that object attributes or fields do not need to be dynamically identified, and only expose getter/setter functionality for the intended attributes.</Description>
             </Mitigation>
          </Potential_Mitigations>
+
 	 <Demonstrative_Examples>
 	   <Demonstrative_Example Demonstrative_Example_ID="DX-206">
 	     <Intro_Text>This function sets object attributes based on a dot-separated path.</Intro_Text>
@@ -239948,6 +239961,7 @@ intended arguments, options, or switches within that command string.</Descriptio
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="917" Name="Improper Neutralization of Special Elements used in an Expression Language Statement ('Expression Language Injection')" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product constructs all or part of an expression language (EL) statement in a framework such as a Java Server Page (JSP) using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify the intended EL statement before it is executed.</Description>
 	 <Extended_Description>Frameworks such as Java Server Page (JSP) allow a developer to insert executable expressions within otherwise-static content. When the developer is not aware of the executable nature of these expressions and/or does not disable them, then if an attacker can inject expressions, this could lead to code execution or other unexpected behaviors.</Extended_Description>
@@ -240556,6 +240570,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             <Previous_Entry_Name Date="2009-07-27">Improper Sanitization of Custom Special Characters</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="920" Name="Improper Restriction of Power Consumption" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product operates in an environment in which power is a limited resource that cannot be automatically replenished, but the product does not properly restrict the amount of power that its operation consumes.</Description>
          <Extended_Description>
@@ -240686,6 +240701,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             </Contribution>
          </Content_History>
       </Weakness>
+
       <Weakness ID="921" Name="Storage of Sensitive Data in a Mechanism without Access Control" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product stores sensitive information in a file system or device that does not have built-in access control.</Description>
          <Extended_Description>
@@ -240972,6 +240988,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             </Contribution>
          </Content_History>
       </Weakness>
+
       <Weakness ID="923" Name="Improper Restriction of Communication Channel to Intended Endpoints" Abstraction="Class" Structure="Simple" Status="Incomplete">
          <Description>The product establishes a communication channel to (or from) an endpoint for privileged or protected operations, but it does not properly ensure that it is communicating with the correct endpoint.</Description>
          <Extended_Description>
@@ -241196,6 +241213,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             <Previous_Entry_Name Date="2014-02-18">Improper Authentication of Endpoint in a Communication Channel</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="924" Name="Improper Enforcement of Message Integrity During Transmission in a Communication Channel" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product establishes a communication channel with an endpoint and receives a message from that endpoint, but it does not sufficiently ensure that the message was not modified during transmission.</Description>
          <Extended_Description>Attackers might be able to modify the message and spoof the endpoint by interfering with the data as it crosses the network or by redirecting the connection to a system under their control.</Extended_Description>
@@ -241313,6 +241331,7 @@ intended arguments, options, or switches within that command string.</Descriptio
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="925" Name="Improper Verification of Intent by Broadcast Receiver" Abstraction="Variant" Structure="Simple" Status="Incomplete">
          <Description>The Android application uses a Broadcast Receiver that receives an Intent but does not properly verify that the Intent came from an authorized source.</Description>
          <Extended_Description>Certain types of Intents, identified by action string, can only be broadcast by the operating system itself, not by third-party applications. However, when an application registers to receive these implicit system intents, it is also registered to receive any explicit intents. While a malicious application cannot send an implicit system intent, it can send an explicit intent to the target application, which may assume that any received intent is a valid implicit system intent and not an explicit intent from another application. This may lead to unintended behavior.</Extended_Description>
@@ -241718,6 +241737,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             <Previous_Entry_Name Date="2014-02-18">Improper Restriction of Content Provider Export to Other Applications</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="927" Name="Use of Implicit Intent for Sensitive Communication" Abstraction="Variant" Structure="Simple" Status="Incomplete">
          <Description>The Android application uses an implicit intent for transmitting sensitive data to other applications.</Description>
          <Extended_Description>
@@ -241922,6 +241942,7 @@ intended arguments, options, or switches within that command string.</Descriptio
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="93" Name="Improper Neutralization of CRLF Sequences ('CRLF Injection')" Abstraction="Base" Structure="Simple" Status="Draft" Diagram="/data/images/CWE-93-Diagram.png">
          <Description>The product uses CRLF (carriage return line feeds) as a special element, e.g. to separate lines or records, but it does not neutralize or incorrectly neutralizes CRLF sequences from inputs.</Description>
          <Related_Weaknesses>
@@ -242383,6 +242404,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             <Previous_Entry_Name Date="2010-06-21">Failure to Sanitize CRLF Sequences ('CRLF Injection')</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="939" Name="Improper Authorization in Handler for Custom URL Scheme" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product uses a handler for a custom URL scheme, but it does not properly restrict which actors can invoke the handler using the scheme.</Description>
          <Extended_Description>Mobile platforms and other architectures allow the use of custom URL schemes to facilitate communication between applications. In the case of iOS, this is the only method to do inter-application communication. The implementation is at the developer's discretion which may open security flaws in the application. An example could be potentially dangerous functionality such as modifying files through a custom URL scheme.</Extended_Description>
@@ -243383,6 +243405,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             <Previous_Entry_Name Date="2011-03-29">Failure to Control Generation of Code ('Code Injection')</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="940" Name="Improper Verification of Source of a Communication Channel" Abstraction="Base" Structure="Simple" Status="Incomplete">
          <Description>The product establishes a communication channel to handle an incoming request that has been initiated by an actor, but it does not properly verify that the request is coming from the expected origin.</Description>
          <Extended_Description>When an attacker can successfully establish a communication channel from an untrusted origin, the attacker may be able to gain privileges and access unexpected functionality.</Extended_Description>
@@ -243780,6 +243803,7 @@ intended arguments, options, or switches within that command string.</Descriptio
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="942" Name="Permissive Cross-domain Security Policy with Untrusted Domains" Abstraction="Variant" Structure="Simple" Status="Incomplete">
          <Description>The product uses a web-client protection
          mechanism such as a Content Security Policy (CSP) or
@@ -244313,6 +244337,7 @@ intended arguments, options, or switches within that command string.</Descriptio
 				</Modification>
          </Content_History>
       </Weakness>
+
       <Weakness ID="95" Name="Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')" Abstraction="Variant" Structure="Simple" Status="Incomplete" Diagram="/data/images/CWE-95-Diagram.png">
          <Description>The product receives input from an upstream component, but it does not neutralize or incorrectly neutralizes code syntax before using the input in a dynamic evaluation call (e.g. "eval").</Description>
          <Related_Weaknesses>
@@ -244888,6 +244913,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             <Previous_Entry_Name Date="2010-06-21">Improper Sanitization of Directives in Dynamically Evaluated Code ('Eval Injection')</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="96" Name="Improper Neutralization of Directives in Statically Saved Code ('Static Code Injection')" Abstraction="Base" Structure="Simple" Status="Draft">
          <Description>The product receives input from an upstream component, but it does not neutralize or incorrectly neutralizes code syntax before inserting the input into an executable resource, such as a library, configuration file, or template.</Description>
          <Related_Weaknesses>
@@ -245229,6 +245255,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             <Previous_Entry_Name Date="2010-04-05">Improper Sanitization of Directives in Statically Saved Code ('Static Code Injection')</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+
       <Weakness ID="97" Name="Improper Neutralization of Server-Side Includes (SSI) Within a Web Page" Abstraction="Variant" Structure="Simple" Status="Draft">
          <Description>The product generates a web page, but does not neutralize or incorrectly neutralizes user-controllable input that could be interpreted as a server-side include (SSI) directive.</Description>
          <Related_Weaknesses>
@@ -246352,6 +246379,7 @@ intended arguments, options, or switches within that command string.</Descriptio
             <Previous_Entry_Name Date="2009-05-27">Insufficient Control of Resource Identifiers (aka 'Resource Injection')</Previous_Entry_Name>
          </Content_History>
       </Weakness>
+      
 	</Weaknesses>
 	<Categories>
       <Category ID="1" Name="DEPRECATED: Location" Status="Deprecated">
@@ -277068,6 +277096,7 @@ intended arguments, options, or switches within that command string.</Descriptio
                <Description>This view outlines the most important issues as identified by the OWASP Top Ten (2007 version), providing customers with a way of asking their software developers to follow minimum expectations for secure code.</Description>
             </Stakeholder>
             <Stakeholder>
+
                <Type>Educators</Type>
                <Description>Since the OWASP Top Ten covers the most frequently encountered issues, this view can be used by educators as training material for students.</Description>
             </Stakeholder>
@@ -278686,7 +278715,7 @@ intended arguments, options, or switches within that command string.</Descriptio
 					<Modification_Comment>updated Mapping_Notes</Modification_Comment>
 				</Modification>
 			<Previous_Entry_Name Date="2019-01-03">Weaknesses Addressed by the CERT C++ Secure Coding Standard</Previous_Entry_Name>
-         </Content_History>
+         </Content_History>ßß
       </View>
       <View ID="884" Name="CWE Cross-section" Type="Explicit" Status="Incomplete">
          <Objective>This view contains a selection of weaknesses that represent the variety of weaknesses that are captured in CWE, at a level of abstraction that is likely to be useful to most audiences. It can be used by researchers to determine how broad their theories, models, or tools are. It will also be used by the CWE content team in 2012 to focus quality improvement efforts for individual CWE entries.</Objective>
