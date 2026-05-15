@@ -9,6 +9,7 @@ CustomException = exception.MyCustomException
 
 
 def cweLookup(cwe_in_memory):
+    
 
     
 
