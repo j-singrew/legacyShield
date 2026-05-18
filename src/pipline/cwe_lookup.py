@@ -16,8 +16,15 @@ def cwe_flatten(cwe_memmory):
     return cve_item
 
 def cwe_refactor(cwe_id_arr,cwe_in_memory):
-    cve_id = cwe_flatten(cwe_in_memory) 
+    cve_ids = cwe_flatten(cwe_in_memory) 
+    object_list = []
     try:
+        for cwe in cwe_id_arr:
+            if cwe in cwe_in_memory:
+                #must get nested object
+    
+
+
         
     except Exception as e:
         log_message(f"Error in cwe_lookup: {str(e)}")
@@ -26,7 +33,7 @@ def cwe_refactor(cwe_id_arr,cwe_in_memory):
 def cwe_lookup(cwe_in_memory):
     cve_id = cwe_flatten(cwe_in_memory) 
     try:
-
+         
         output = (
             session.query(Vulnerability)
             .filter(Vulnerability.CVE_id.in_(cve_id))
