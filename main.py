@@ -3,7 +3,7 @@ from src.infrastructure.vulnerability_scrapper import nvd_scraper
 from src.dataCleaning import clean_nvd_records
 from src.pipline import  vulnerability_loader
 from src.infrastructure.vulnerability_scrapper.parse_cwe import cwe_parse
-from src.pipline.cwe_lookup import cwe_lookup 
+from src.pipline.cwe_lookup import cwe_handler
 
 log_message = logConfig.log_message
 CustomException = exception.MyCustomException
@@ -26,7 +26,7 @@ def main():
     cwe =cwe_parse()    
     log_message("End parse_cwe")
     log_message("Running cwe_lookup")
-    cwe_lookup_results = cwe_lookup(cwe)
+    cwe_lookup_results = cwe_handler(cwe)
     print("cwe_lookup_results",cwe_lookup_results)
     log_message("End cwe_lookup")   
     #print("cwe_lookup_results:", cwe_lookup_results)

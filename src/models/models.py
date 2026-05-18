@@ -2,7 +2,7 @@ import enum
 from uuid import uuid4
 
 from sqlalchemy import (
-    Column, String, Integer, Float, Boolean, ForeignKey, Text, JSON, DateTime, Enum, Index
+    Column, String, Integer, Float, Boolean, ForeignKey, Text, JSON, DateTime, Enum, Index, UniqueConstraint
 )
 
 from sqlalchemy.orm import relationship
@@ -169,7 +169,6 @@ class Vulnerability(Base):
     # NEW FIELDS
     CVE_id = Column(String, nullable=True, unique=True)
     CVE_description = Column(String, nullable=True)
-    CWE_id = Column(String, nullable=True, unique=True)
 
     exploitability_score = Column(Float,nullable=True)
     impact_score = Column(Float,nullable=True)
@@ -194,6 +193,49 @@ class Vulnerability(Base):
     inferences = relationship("InferenceLink", back_populates="source_vulnerability")
     stats = relationship("VulnerabilityStats",back_populates="vulnerability", uselist=False)
     content = relationship("VulnerabilityContent",back_populates="vulnerability", uselist=False)
+    cwes = relationship(
+    "CWE",
+    secondary="cwe_vulnerability_link",
+    back_populates="vulnerabilities"
+)
+    
+
+class CWE(Base):
+    __tablename__ = "cwe"
+
+
+    cwe_id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    CWE_number = Column(String, nullable=False, unique=True)
+    CWE_name = Column(String, nullable=False)
+    CWE_description = Column(String, nullable=True)
+    CWE_consequences = Column(String, nullable=True)
+    CWE_mitigations = Column(String, nullable=True)
+
+    vulnerabilities = relationship(
+        "Vulnerability",
+        secondary="cwe_vulnerability_link",
+        back_populates="cwes"
+    )
+
+
+class CWEVulnerabilityLink(Base):
+    __tablename__ = "cwe_vulnerability_link"
+    __table_args__ = (
+        UniqueConstraint("vulnerability_id", "cwe_id"),
+    )
+
+
+    cwe_id = Column(
+        String,
+        ForeignKey("cwe.cwe_id"),
+        primary_key=True
+    )
+
+    vulnerability_id = Column(
+        String,
+        ForeignKey("vulnerability.vulnerability_id"),
+        primary_key=True
+    )
 
 """
  _______________________
