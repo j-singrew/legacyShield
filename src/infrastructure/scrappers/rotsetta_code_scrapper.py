@@ -4,3 +4,6 @@ import requests
 
 
 https://realpython.com/beautiful-soup-web-scraper-python/
+
+url_prefix = "https://rosettacode.org/wiki/Category:COBOL"
+
