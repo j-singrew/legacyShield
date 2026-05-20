@@ -1,16 +1,11 @@
+import code
 import numbers as np 
 from bs4 import BeautifulSoup
 import requests
 
 
-#https://realpython.com/beautiful-soup-web-scraper-python/
-
 url_prefix = "https://rosettacode.org/"
-
-
 url_sufix ="#COBOL"
-
-
 seed_url_1 = "https://rosettacode.org/wiki/Category:COBOL#References"
 seed_url_2 = "https://rosettacode.org/wiki/Category:COBOL?pagefrom=Integer+sequence#mw-pages"
 seed_url_3 = "https://rosettacode.org/wiki/Category:COBOL?pagefrom=Van+Eck+sequence#mw-pages"
@@ -20,7 +15,6 @@ headers = {
     "User-Agent": "RosettaCodeScraper/1.0 (contact: hello@strivasoftware.co.za)"
 }
 
-seeds = []  
 
 def seed_url_handler():
     seeds = []  
@@ -41,16 +35,35 @@ def seed_url_parser(seed_html):
 
         for li in  cat.find_all('div',class_="mw-category-group"):
             
-            a = li.find('a')
+            a = li.find_all('a')
 
             if a:
-                url = a["href"]
-                extracted_urls.append(url)
+                for link in a:
+                    url = link["href"]
+                    extracted_urls.append(url)
 
     return extracted_urls
 
 def code_extraction(url_list):
-    pass
+    url_code = []
+
+    for url in url_list:
+        new_url = f"{url_prefix}{url}{url_sufix}"
+        resq = requests.get(new_url ,headers=headers)
+        cobol = BeautifulSoup(resq.text,'html.parser')
+
+        if  cobol.find('div',class_="mw-highlight mw-highlight-lang-cobol mw-content-ltr")!= None:
+            try:
+                code  = code = cobol.find('div',class_="mw-highlight mw-highlight-lang-cobol mw-content-ltr").text
+                url_code.append(code)    
+
+            except Exception as e:
+                print(f"Error extracting code from {new_url}: {e}")
+                pass
+    
+  
+
+
 
 
 
@@ -58,12 +71,8 @@ def code_extraction(url_list):
 
 seed_test = seed_url_handler()
 url_extraction_test = seed_url_parser(seed_test)
-
-
-new_url = f"{url_prefix}{url_extraction_test[0]}{url_sufix}"
-resq = requests.get(new_url ,headers=headers)
-
-print(repr.text)
+print(url_extraction_test)
+code_extraction(url_extraction_test)
 
 
 
