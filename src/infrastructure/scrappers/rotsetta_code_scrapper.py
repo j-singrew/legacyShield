@@ -73,10 +73,3 @@ seed_test = seed_url_handler()
 url_extraction_test = seed_url_parser(seed_test)
 print(url_extraction_test)
 code_extraction(url_extraction_test)
-
-
-
-
-
-
-#<prev>
