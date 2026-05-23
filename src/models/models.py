@@ -2,7 +2,8 @@ import enum
 from uuid import uuid4
 
 from sqlalchemy import (
-    Column, String, Integer, Float, Boolean, ForeignKey, Text, JSON, DateTime, Enum, Index, UniqueConstraint
+    Column, String, Integer, Float, Boolean, ForeignKey, Text, JSON, DateTime, Enum, Index, UniqueConstraint,LargeBinary
+
 )
 
 from sqlalchemy.orm import relationship
@@ -480,6 +481,7 @@ class Languages(Base):
 
 
     organisations = relationship("OrganisationLanguages", back_populates="language")
+    
 
 """
  _______________________
@@ -547,3 +549,13 @@ class OrganisationRegion(Base):
         back_populates="region_links"
     )
     region = relationship("Region",back_populates="organisation_links")
+
+class ProgrammingLanguageCode(Base):
+    __tablename__ = "programming_language_code"
+
+    language_id = Column(String, ForeignKey("languages.language_id"), primary_key=True)
+    id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    code_snippet = Column(LargeBinary, nullable=False)
+    description = Column(String, nullable=True)
+
+    language = relationship("Languages")

@@ -31,6 +31,7 @@ def seed_url_parser(seed_html):
         soup = BeautifulSoup(seed,'html.parser')
 
         cat = soup.find('div',class_="mw-category mw-category-columns")
+        desc = soup.find('div',class_="mw-content-ltr mw-parser-output")
 
         for li in  cat.find_all('div',class_="mw-category-group"):
             
@@ -61,7 +62,7 @@ def code_extraction(url_list):
                 pass
     
   
-  
+
 
 
 
