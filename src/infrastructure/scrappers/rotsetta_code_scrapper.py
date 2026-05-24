@@ -1,5 +1,5 @@
-import code
-import numbers as np 
+import numbers as np
+from turtle import heading 
 from bs4 import BeautifulSoup
 import requests
 
@@ -51,17 +51,26 @@ def code_extraction(url_list):
         new_url = f"{url_prefix}{url}{url_sufix}"
         resq = requests.get(new_url ,headers=headers)
         cobol = BeautifulSoup(resq.text,'html.parser')
+         
+        desc_tag = cobol.find('p')
+
+        desc = desc_tag.get_text(strip=True) if desc_tag else None
+
+
+
 
         if  cobol.find('div',class_="mw-highlight mw-highlight-lang-cobol mw-content-ltr")!= None:
             try:
                 code  = code = cobol.find('div',class_="mw-highlight mw-highlight-lang-cobol mw-content-ltr").text
-                url_code.append(code)    
+                url_code.append({"description":desc,"code":code})    
+
+                print(url_code)
 
             except Exception as e:
                 print(f"Error extracting code from {new_url}: {e}")
                 pass
     
-  
+    return url_code
 
 
 
@@ -69,14 +78,9 @@ def code_extraction(url_list):
 
 
 
-seed_test = seed_url_handler()
-url_extraction_test = seed_url_parser(seed_test)
-print(url_extraction_test)
-code_extraction(url_extraction_test)
+def scrapper():
+    seed_test = seed_url_handler()
+    url_extraction_test = seed_url_parser(seed_test)
+    code_extraction = code_extraction(url_extraction_test)
 
-
-
-
-
-
-#<prev>
+    return code_extraction
