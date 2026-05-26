@@ -14,9 +14,7 @@ def loadProgrammingLanguage(lanugage_code, code_language):
 
     session = dbConnection.session
 
-    try:
-        log_message("db session started")
-        language = languageCodeHandler(code_language)
+    pass
 
         
 
