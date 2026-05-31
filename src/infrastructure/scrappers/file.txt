@@ -1593,6 +1593,7 @@ Chapter 3. Character-strings: COBOL words and literals 17
 • XML-NNAMESPACE-PREFIX
 • XML-NTEXT
 • XML-TEXT
+
 For the first call to a program after a cancel of that program, or for a method invocation, the compiler
 initializes the special register fields to their initial values.
 For the following four cases:
