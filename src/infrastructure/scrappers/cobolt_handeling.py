@@ -47,3 +47,16 @@ Phrases
 Each clause or statement in a program can be subdivided into smaller units called phrases.
 54 Enterprise COBOL for z/OS: Enterprise COBOL for z/OS, V6.3 Language Reference
 """
+
+def cobolt_handler():
+    split = []
+    f = open("file.txt", "r") 
+    for line in f:
+        split.append(line)
+        print(line)
+    return split
+
+
+
+d = cobolt_handler()
+print(d)
