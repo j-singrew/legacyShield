@@ -47,6 +47,16 @@ Phrases
 Each clause or statement in a program can be subdivided into smaller units called phrases.
 54 Enterprise COBOL for z/OS: Enterprise COBOL for z/OS, V6.3 Language Reference
 """
+"""
+TASK - Keyword context detection
+TASK - line confidence detection 
+"""
+def context_detection(line):
+    pass
+
+def confidence_score(line,window_size,start_line=None):
+    pass
+
 
 def cobolt_handler():
     split = []
@@ -59,4 +69,3 @@ def cobolt_handler():
 
 
 d = cobolt_handler()
-print(d)
