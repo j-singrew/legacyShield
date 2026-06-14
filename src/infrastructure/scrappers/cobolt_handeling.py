@@ -1,10 +1,10 @@
-
+import pdfplumber
 """
 first word fully caps 
 somtimes starts with number eg.0.1
 
 The syntactical hierarchy follows this form:
-• IDENTIFICATION DIVISION
+• IDENTIFICATION DIVISION 
 – Paragraphs
 - Entries
 • Clauses
@@ -54,8 +54,16 @@ TASK - line confidence detection
 def context_detection(line):
     pass
 
-def confidence_score(line,window_size,start_line=None):
+def confidence_score(line,window_size=None,start_line=None):
+
     pass
+
+
+
+def pdfplummer_cobol_handler():
+    with pdfplumber.open("/Users/joshuasingrew/Desktop/GitHub/legacyShield/src/path/lrmvs6,3.pdf") as pdf:
+        page = pdf.pages[761]
+        print(page)
 
 
 def cobolt_handler():
@@ -64,8 +72,9 @@ def cobolt_handler():
     for line in f:
         split.append(line)
         print(line)
+    confidence_score(split)
     return split
 
 
 
-d = cobolt_handler()
+d = pdfplummer_cobol_handler()
