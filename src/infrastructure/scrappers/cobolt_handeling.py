@@ -55,6 +55,12 @@ def context_detection(line):
     pass
 
 def confidence_score(line,window_size=None,start_line=None):
+    pass
+
+def validation_pipline():
+    pass
+
+def element_extraction():
 
     pass
 
@@ -62,8 +68,13 @@ def confidence_score(line,window_size=None,start_line=None):
 
 def pdfplummer_cobol_handler():
     with pdfplumber.open("/Users/joshuasingrew/Desktop/GitHub/legacyShield/src/path/lrmvs6,3.pdf") as pdf:
-        page = pdf.pages[761]
-        print(page)
+        page_line = []
+        for i in range(0,len(pdf.pages)):
+            page = pdf.pages[i]
+            print(page.extract_text(),)   
+
+            
+
 
 
 def cobolt_handler():
