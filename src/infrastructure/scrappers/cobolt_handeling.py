@@ -60,18 +60,31 @@ def confidence_score(line,window_size=None,start_line=None):
 def validation_pipline():
     pass
 
-def element_extraction():
+def line_elemnt_extraction(page):
+    page_lines  = []
+    for page_number in range(0,len(page)-1):
+        lines = page[page_number].splitlines(keepends=True)
+        for j in  range(0,len(lines)-1):
+            line_text = lines[j]
+            line_meta_data = {"text":line_text,"page number":page_number+1,"line index":j}
+            page_lines.append(line_meta_data)
 
-    pass
+    print(page_lines)
+
 
 
 
 def pdfplummer_cobol_handler():
     with pdfplumber.open("/Users/joshuasingrew/Desktop/GitHub/legacyShield/src/path/lrmvs6,3.pdf") as pdf:
-        page_line = []
+        page_texts = []
         for i in range(0,len(pdf.pages)):
+
             page = pdf.pages[i]
-            print(page.extract_text(),)   
+            page_text = page.extract_text()
+            page_texts .append(page_text)
+        
+
+        line_elemnt_extraction(page_texts)
 
             
 
