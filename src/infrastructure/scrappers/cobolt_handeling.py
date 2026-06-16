@@ -60,6 +60,10 @@ def confidence_score(line,window_size=None,start_line=None):
 def validation_pipline():
     pass
 
+def line_analysis(page_lines):
+    
+    pass
+
 def line_elemnt_extraction(page):
     page_lines  = []
     for page_number in range(0,len(page)-1):
@@ -68,8 +72,7 @@ def line_elemnt_extraction(page):
             line_text = lines[j]
             line_meta_data = {"text":line_text,"page number":page_number+1,"line index":j}
             page_lines.append(line_meta_data)
-
-    print(page_lines)
+    return page_lines
 
 
 
@@ -82,23 +85,18 @@ def pdfplummer_cobol_handler():
             page = pdf.pages[i]
             page_text = page.extract_text()
             page_texts .append(page_text)
-        
 
-        line_elemnt_extraction(page_texts)
+        return page_texts
+
 
             
 
-
-
-def cobolt_handler():
-    split = []
-    f = open("file.txt", "r") 
-    for line in f:
-        split.append(line)
-        print(line)
-    confidence_score(split)
-    return split
+def cobolPdfHandler():
+    page = pdfplummer_cobol_handler()
+    page_lines = line_elemnt_extraction(page)
+    line_analysis = line_analysis(page_lines)
 
 
 
-d = pdfplummer_cobol_handler()
+
+
