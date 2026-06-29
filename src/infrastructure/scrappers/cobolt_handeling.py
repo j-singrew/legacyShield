@@ -1,4 +1,5 @@
 import pdfplumber
+import re
 """
 first word fully caps 
 somtimes starts with number eg.0.1
@@ -61,8 +62,11 @@ def validation_pipline():
     pass
 
 def line_analysis(page_lines):
+    start_number_01 = "^0"
     
-    pass
+
+
+    
 
 def line_elemnt_extraction(page):
     page_lines  = []
