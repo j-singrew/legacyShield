@@ -52,6 +52,46 @@ Each clause or statement in a program can be subdivided into smaller units calle
 TASK - Keyword context detection
 TASK - line confidence detection 
 """
+
+COBOL_FEATURES = {
+    "divisions": [
+        "IDENTIFICATION DIVISION",
+        "ENVIRONMENT DIVISION",
+        "DATA DIVISION",
+        "PROCEDURE DIVISION"
+    ],
+    "sections": [
+        "WORKING-STORAGE SECTION",
+        "FILE SECTION",
+        "LINKAGE SECTION"
+    ],
+    "sql": [
+        "EXEC SQL",
+        "END-EXEC"
+    ],
+    "verbs": [
+        "MOVE",
+        "COMPUTE",
+        "PERFORM",
+        "CALL",
+        "DISPLAY"
+    ],
+    "data": [
+        "PIC",
+        "PICTURE",
+        "VALUE",
+        "OCCURS",
+        "REDEFINES"
+    ],
+    "storage":[
+        "LOCAL-STORAGE SECTION",
+        "WORKING-STORAGE SECTION"
+    ],
+    "configuration":[
+        "CONFIGURATION SECTION"
+    ]
+}
+
 def context_detection(line):
     pass
 
@@ -62,11 +102,77 @@ def validation_pipline():
     pass
 
 def line_analysis(page_lines):
-    start_number_01 = "^0"
     
+    for line in page_lines:
+        line_score = 0
+        line_test = []
+        line_attributes = []
+        line_text = line["text"]
+
+        normalised_line_text = line_text.upper()
+        variable_name_pattern = r'\b[A-Z][A-Z0-9-]{2,}\b'
+        cobolt_structure_pattern = r'^(?!.*DIVISION)(?!.*PIC)(?!.*VALUE).*?\s+[0-9]+$'
+
+        if line_text.isupper() and len(line_text) > 2 :
+
+            line_attributes.append("line all upper")
+            line_score+=20
+
+        line_start = line_text[:2]
 
 
+        if line_start.isdigit() :
+            line_attributes.append("line start with integer")
+            line_score+=30
+
+        for key in COBOL_FEATURES.keys():
+            value_list = COBOL_FEATURES[key]
+            
+            for value in value_list:
+                line = normalised_line_text 
+
+                x = re.search(f"^{value}$",line)
+
+                if x != None:
+
+                    print("x",x)
+                    print("Matched word ",x.group())
+
+                    word_index = line.index(x.group())                      
+                    if re.match(  cobolt_structure_pattern,word_index):
+
+                        print("Index test ",word_index)
+
+                        line_test.append(line)
+                        line_attributes.append("line contains word of interest")
+                        line_score+=20
+
+        if re.search(variable_name_pattern,normalised_line_text):
+                    line_attributes.append("line Contained potential Variable name")
+                    line_score+=10
+                
+
+        if line_score > 0:
+            print(line_text,line_attributes,line_score)
+                
+
+
+
+                
+
+        
+    with open("line_text.txt","a") as f:
+            for line in line_test:
+                f.write(line)
+
+
+
+
+
+
+
     
+
 
 def line_elemnt_extraction(page):
     page_lines  = []
@@ -98,9 +204,12 @@ def pdfplummer_cobol_handler():
 def cobolPdfHandler():
     page = pdfplummer_cobol_handler()
     page_lines = line_elemnt_extraction(page)
-    line_analysis = line_analysis(page_lines)
+    line = line_analysis(page_lines)
+    print(line)
 
 
+
+cobolPdfHandler()
 
 
 
