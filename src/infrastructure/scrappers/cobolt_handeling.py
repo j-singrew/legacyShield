@@ -138,10 +138,9 @@ def line_analysis(page_lines):
                     print("x",x)
                     print("Matched word ",x.group())
 
-                    word_index = line.index(x.group())                      
-                    if re.match(  cobolt_structure_pattern,word_index):
-
-                        print("Index test ",word_index)
+                    word_index = line.index(x.group())   
+                    print("work index",word_index)                   
+                    if re.match(cobolt_structure_pattern,line):
 
                         line_test.append(line)
                         line_attributes.append("line contains word of interest")
@@ -152,7 +151,7 @@ def line_analysis(page_lines):
                     line_score+=10
                 
 
-        if line_score > 0:
+        if line_score > 50:
             print(line_text,line_attributes,line_score)
                 
 
@@ -194,7 +193,7 @@ def pdfplummer_cobol_handler():
 
             page = pdf.pages[i]
             page_text = page.extract_text()
-            page_texts .append(page_text)
+            page_texts.append(page_text)
 
         return page_texts
 
