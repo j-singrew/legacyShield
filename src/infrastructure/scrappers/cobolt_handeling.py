@@ -63,11 +63,22 @@ COBOL_FEATURES = {
     "sections": [
         "WORKING-STORAGE SECTION",
         "FILE SECTION",
-        "LINKAGE SECTION"
+        "LINKAGE SECTION",
+        "DIVISION",
+        "SECTION",
+        "WORKING-STORAGE",
+        "LOCAL-STORAGE",
+        "LINKAGE",
+        "FILE",
+        "REPORT",
+        "SCREEN",
     ],
     "sql": [
-        "EXEC SQL",
-        "END-EXEC"
+        "EXEC",
+        "SQL",
+        "END-EXEC",
+        "CICS",
+        "DLI",
     ],
     "verbs": [
         "MOVE",
@@ -81,7 +92,33 @@ COBOL_FEATURES = {
         "PICTURE",
         "VALUE",
         "OCCURS",
-        "REDEFINES"
+        "REDEFINES",
+        "PIC",
+        "PICTURE",
+        "VALUE",
+        "VALUES",
+        "OCCURS",
+        "REDEFINES",
+        "RENAMES",
+        "INDEXED",
+        "BY",
+        "USAGE",
+        "COMP",
+        "COMP-1",
+        "COMP-2",
+        "COMP-3",
+        "COMP-5",
+        "BINARY",
+        "DISPLAY",
+        "DISPLAY-1",
+        "PACKED-DECIMAL",
+        "SIGN",
+        "SYNC",
+        "SYNCHRONIZED",
+        "JUSTIFIED",
+        "GLOBAL",
+        "EXTERNAL",
+        "FILLER",
     ],
     "storage":[
         "LOCAL-STORAGE SECTION",
@@ -89,8 +126,143 @@ COBOL_FEATURES = {
     ],
     "configuration":[
         "CONFIGURATION SECTION"
+    ],
+    "common_clauses":[
+            "FROM",
+            "INTO",
+            "IN",
+            "OF",
+            "THROUGH",
+            "THRU",
+            "RETURNING",
+            "USING",
+            "ASCENDING",
+            "DESCENDING",
+            "KEY",
+            "INVALID",
+            "AT",
+            "END"
+    ],
+    "Literals":[
+            "SPACE",
+            "SPACES",
+            "ZERO",
+            "ZEROS",
+            "ZEROES",
+            "HIGH-VALUE",
+            "HIGH-VALUES",
+            "LOW-VALUE",
+            "LOW-VALUES",
+            "QUOTE",
+            "QUOTES",
+    ],
+    "Copybooks":[
+        "COPY",
+        "REPLACING",
+    ],
+    "conditions":[
+        "AND",
+        "OR",
+        "NOT",
+        "IS",
+        "EQUAL",
+        "GREATER",
+        "LESS",
+        "THAN",
+    ],
+    "Flow_control":[
+            "IF",
+            "ELSE",
+            "END-IF",
+            "EVALUATE",
+            "WHEN",
+            "END-EVALUATE",
+            "PERFORM",
+            "END-PERFORM",
+            "UNTIL",
+            "VARYING",
+            "GO",
+            "TO",
+            "GOBACK",
+            "STOP",
+            "RUN",
+            "EXIT",
+            "CONTINUE",
+            "NEXT",
+            "SENTENCE",
+    ],
+    "File_control":[
+            "SELECT",
+            "ASSIGN",
+            "ORGANIZATION",
+            "ACCESS",
+            "MODE",
+            "SEQUENTIAL",
+            "INDEXED",
+            "RELATIVE",
+            "LINE",
+            "FILE-STATUS",
+            "FD",
+            "SD",
+    ],
+    "Program_definition":[
+        "PROGRAM-ID",
+        "AUTHOR",
+        "INSTALLATION",
+        "DATE-WRITTEN",
+        "DATE-COMPILED",
+        "REMARKS",
+    ],
+    "Statements":[
+        "MOVE",
+        "ADD",
+        "SUBTRACT",
+        "MULTIPLY",
+        "DIVIDE",
+        "COMPUTE",
+        "INITIALIZE",
+        "ACCEPT",
+        "DISPLAY",
+        "CALL",
+        "CANCEL",
+        "OPEN",
+        "READ",
+        "WRITE",
+        "REWRITE",
+        "DELETE",
+        "START",
+        "CLOSE",
+        "STRING",
+        "UNSTRING",
+        "INSPECT",
+        "SEARCH",
+        "SEARCH-ALL",
+        "SORT",
+        "MERGE",
+        "RELEASE",
+        "RETURN",
     ]
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
 
 def context_detection(line):
     pass
@@ -102,58 +274,74 @@ def validation_pipline():
     pass
 
 def line_analysis(page_lines):
-    
+    line_new = []
     for line in page_lines:
         line_score = 0
-        line_test = []
-        line_attributes = []
-        line_text = line["text"]
 
+        line_attributes = []
+
+
+        line_text = line["text"]
         normalised_line_text = line_text.upper()
+
         variable_name_pattern = r'\b[A-Z][A-Z0-9-]{2,}\b'
         cobolt_structure_pattern = r'^(?!.*DIVISION)(?!.*PIC)(?!.*VALUE).*?\s+[0-9]+$'
+        line_start = line_text[:2]
+        last = r'\.\n$'
 
         if line_text.isupper() and len(line_text) > 2 :
 
             line_attributes.append("line all upper")
             line_score+=20
 
-        line_start = line_text[:2]
-
 
         if line_start.isdigit() :
-            line_attributes.append("line start with integer")
-            line_score+=30
+            line_attributes.append("line start with digit")
+            line_score+=10
+
 
         for key in COBOL_FEATURES.keys():
-            value_list = COBOL_FEATURES[key]
+            for value in COBOL_FEATURES[key]:
+
+
+
+                normalise_search = re.search(f"^{value}$",normalised_line_text)
+
+                if normalise_search != None:
+                    line_score+=30
+                    line_attributes.append("line containes words of interest")
+  
+
+
+
+        match_t = re.match(cobolt_structure_pattern,line_text )     
+        if match_t:
+                line_attributes.append("line matches cobult convntion")
+                line_score+=10
+
+                if match_t.group() not in COBOL_FEATURES :
+                    if re.match(variable_name_pattern,line_text):
+                        line_attributes.append("potential variable ")
+                        line_score+=5
+                        if "-" in match_t.group():
+                            line_attributes.append("word of interest contains hyphen")
+                            line_score+=5
+
+        if re.match(last,line_text) :
+            line_attributes.append("ending match")
+            line_score+=15
+
+                
+
+        line["line score"] = line_score
+        line["attributes"] = line_attributes
+
+        if line_score > 30:
+            print(line)
+        line_new.append(line)
+        
             
-            for value in value_list:
-                line = normalised_line_text 
-
-                x = re.search(f"^{value}$",line)
-
-                if x != None:
-
-                    print("x",x)
-                    print("Matched word ",x.group())
-
-                    word_index = line.index(x.group())   
-                    print("work index",word_index)                   
-                    if re.match(cobolt_structure_pattern,line):
-
-                        line_test.append(line)
-                        line_attributes.append("line contains word of interest")
-                        line_score+=20
-
-        if re.search(variable_name_pattern,normalised_line_text):
-                    line_attributes.append("line Contained potential Variable name")
-                    line_score+=10
-                
-
-        if line_score > 50:
-            print(line_text,line_attributes,line_score)
-                
+            
 
 
 
@@ -161,16 +349,9 @@ def line_analysis(page_lines):
 
         
     with open("line_text.txt","a") as f:
-            for line in line_test:
-                f.write(line)
-
-
-
-
-
-
-
-    
+            for line in line_new:
+                f.write(f"{line}")
+   
 
 
 def line_elemnt_extraction(page):
