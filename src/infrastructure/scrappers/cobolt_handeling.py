@@ -325,7 +325,8 @@ def line_analysis(page_lines):
                         line_score+=5
                         if "-" in match_t.group():
                             line_attributes.append("word of interest contains hyphen")
-                            line_score+=5
+                        LS
+                        line_score+=5
 
         if re.match(last,line_text) :
             line_attributes.append("ending match")
