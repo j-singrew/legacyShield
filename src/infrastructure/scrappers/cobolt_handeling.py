@@ -1,57 +1,5 @@
 import pdfplumber
 import re
-"""
-first word fully caps 
-somtimes starts with number eg.0.1
-
-The syntactical hierarchy follows this form:
-• IDENTIFICATION DIVISION 
-– Paragraphs
-- Entries
-• Clauses
-• ENVIRONMENT DIVISION
-– Sections
-- Paragraphs
-• Entries
-– Clauses
-- Phrases
-• DATA DIVISION
-– Sections
-- Entries
-• Clauses
-– Phrases
-• PROCEDURE DIVISION
-– Sections
-- Paragraphs
-• Sentences
-– Statements
-- Phrases
-
-Entries
-An entry is a series of clauses that ends with a separator period. Entries are constructed in the
-identification, environment, and data divisions.
-Clauses
-A clause is an ordered set of consecutive COBOL character-strings that specifies an attribute of an entry.
-Clauses are constructed in the identification, environment, and data divisions.
-Sentences
-A sentence is a sequence of one or more statements that ends with a separator period. Sentences are
-constructed in the PROCEDURE DIVISION.
-Statements
-A statement specifies an action to be taken by the program. Statements are constructed in the
-PROCEDURE DIVISION.
-For descriptions of the different types of statements, see:
-• “Imperative statements” on page 277
-• “Conditional statements” on page 279
-• Chapter 7, “Scope of names,” on page 63
-• Chapter 22, “Compiler-directing statements,” on page 545
-Phrases
-Each clause or statement in a program can be subdivided into smaller units called phrases.
-54 Enterprise COBOL for z/OS: Enterprise COBOL for z/OS, V6.3 Language Reference
-"""
-"""
-TASK - Keyword context detection
-TASK - line confidence detection 
-"""
 
 COBOL_FEATURES = {
     "divisions": [
@@ -245,80 +193,53 @@ COBOL_FEATURES = {
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    
 
 def context_detection(line):
     pass
 
-def confidence_score(line,window_size=None,start_line=None):
-    pass
+def line_group_score(lines,strong_lines=None,start_line=None,current_line_index=None,end_line=None):
+    initial_start = 0
+    initial_end= 0
+    for line in strong_lines:
 
-def validation_pipline():
-    pass
+        index = lines.index(line)
+        current_line = lines[index]
+        line_below= index+ initial_start
+        line_above = index- initial_end
+        print("cur",current_line["page number"],current_line[line_above],current_line[line_below])
+
+
+
 
 def line_analysis(page_lines):
     line_new = []
     for line in page_lines:
         line_score = 0
-
         line_attributes = []
-
-
         line_text = line["text"]
         normalised_line_text = line_text.upper()
-
         variable_name_pattern = r'\b[A-Z][A-Z0-9-]{2,}\b'
         cobolt_structure_pattern = r'^(?!.*DIVISION)(?!.*PIC)(?!.*VALUE).*?\s+[0-9]+$'
         line_start = line_text[:2]
         last = r'\.\n$'
-
         if line_text.isupper() and len(line_text) > 2 :
-
             line_attributes.append("line all upper")
             line_score+=20
-
-
         if line_start.isdigit() :
             line_attributes.append("line start with digit")
             line_score+=10
-
-
         for key in COBOL_FEATURES.keys():
             for value in COBOL_FEATURES[key]:
-
-
-
                 normalise_search = re.search(f"^{value}$",normalised_line_text)
-
                 if normalise_search != None:
                     line_score+=30
                     line_attributes.append("line containes words of interest")
-  
-
-
 
         match_t = re.match(cobolt_structure_pattern,line_text )     
         if match_t:
                 line_attributes.append("line matches cobult convntion")
                 line_score+=10
-
                 if match_t.group() not in COBOL_FEATURES :
                     if re.match(variable_name_pattern,line_text):
                         line_attributes.append("potential variable ")
@@ -326,33 +247,20 @@ def line_analysis(page_lines):
                         if "-" in match_t.group():
                             line_attributes.append("word of interest contains hyphen")
                         line_score+=5
-
         if re.match(last,line_text) :
             line_attributes.append("ending match")
             line_score+=15
-
-                
-
         line["line score"] = line_score
         line["attributes"] = line_attributes
-
-        if line_score != 0:
-            print(line)
-        
         line_new.append(line)
-        
-            
-            
 
-
-
-                
-
-        
+    strong_lines = [line for line in  line_new if line["line score"] > 20]
     with open("line_text.txt","a") as f:
             for line in line_new:
                 f.write(f"{line}")
-   
+    return line_new,strong_lines
+    
+
 
 
 def line_elemnt_extraction(page):
@@ -365,28 +273,21 @@ def line_elemnt_extraction(page):
             page_lines.append(line_meta_data)
     return page_lines
 
-
-
-
 def pdfplummer_cobol_handler():
     with pdfplumber.open("/Users/joshuasingrew/Desktop/GitHub/legacyShield/src/path/lrmvs6,3.pdf") as pdf:
         page_texts = []
         for i in range(0,len(pdf.pages)):
-
             page = pdf.pages[i]
             page_text = page.extract_text()
             page_texts.append(page_text)
-
         return page_texts
-
-
-            
 
 def cobolPdfHandler():
     page = pdfplummer_cobol_handler()
     page_lines = line_elemnt_extraction(page)
-    line = line_analysis(page_lines)
-    print(line)
+    lines,strong_lines = line_analysis(page_lines)
+    symatic_analysis  = line_group_score(lines,strong_lines)
+    print( symatic_analysis)
 
 
 
