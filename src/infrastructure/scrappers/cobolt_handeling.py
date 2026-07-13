@@ -198,16 +198,70 @@ COBOL_FEATURES = {
 def context_detection(line):
     pass
 
-def line_group_score(lines,strong_lines=None,start_line=None,current_line_index=None,end_line=None):
-    initial_start = 0
-    initial_end= 0
-    for line in strong_lines:
+def line_group_score(lines,strong_lines,current_page=None,page_dict=None,window_start=None,window_end=None):
+    #top anf bottom and score 
+    
+    if page_dict == None:
+        page_dict = {}
+        pages_number_set = set(x["page number"] for x in strong_lines)
+        for page_number in pages_number_set:
+            line = [x for x in lines if x["page number"] == page_number]
 
-        index = lines.index(line)
-        current_line = lines[index]
-        line_below= index+ initial_start
-        line_above = index- initial_end
-        print("cur",current_line["page number"],current_line[line_above],current_line[line_below])
+    
+
+        
+
+        
+
+    
+
+
+
+                    
+                
+
+        
+
+
+    
+
+
+
+        
+        
+
+
+        
+    
+
+
+        
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+        
 
 
 
@@ -255,6 +309,7 @@ def line_analysis(page_lines):
         line_new.append(line)
 
     strong_lines = [line for line in  line_new if line["line score"] > 20]
+    #print("strong lines",strong_lines)
     with open("line_text.txt","a") as f:
             for line in line_new:
                 f.write(f"{line}")
