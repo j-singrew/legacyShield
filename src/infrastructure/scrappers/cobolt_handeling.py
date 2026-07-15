@@ -241,37 +241,7 @@ def line_group_score(lines,strong_lines,current_page=None,page_dict=None,window_
                 print(code_size,line_group_total_score)
 
 
-                
 
-                    
-
-
-
-
-                
-                        
-                        
-
-                        
-
-
-
-
-
-
-
-                    
-
-
-            
-
-
-            
-
-               
-                
-
-   
 
 
 
@@ -283,57 +253,11 @@ def line_group_score(lines,strong_lines,current_page=None,page_dict=None,window_
         
 
         
-
-    
-
-
-
-                    
-                
-
-        
-
-
-    
-
-
-
-        
-        
+  
 
 
         
     
-
-
-        
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
-
-
-
-
-        
-
 
 
 
