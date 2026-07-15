@@ -207,57 +207,52 @@ def line_group_score(lines,strong_lines,current_page=None,page_dict=None,window_
         for page_number in pages_number_set:
             temp_normal_lines = [x for x in lines if x["page number"] == page_number]
             temp_strong_lines = [x for x in strong_lines if x["page number"] == page_number]
-            definitly_cobult = []
+
 
 
             for i in range(len(temp_strong_lines)):
 
                 line_group_total_score = 100
-                code_size = [0,i,0]
+                code_size = [0,temp_strong_lines[i]['line index'],0]
                 start_index= int(temp_strong_lines[i]['line index'])
                 tops = start_index
                 bottom = start_index
                 
-                while line_group_total_score >= 65:
-                    tops-=1
-                    above = start_index-1
-                    below = start_index+1
-                    line_index = temp_strong_lines[i].get("line index",start_index)
 
-                    if  line_index != 0:
-                        if temp_strong_lines[i-1].get("line index") != start_index-1:
-                            line_group_total_score-=10
-                           
+                tops-=1
+                above = start_index-1
+                below = start_index+1
+                last = temp_strong_lines[-1]
+                line_index = temp_strong_lines[i].get("line index",start_index)
 
+                if  line_index != 0:
+                    if temp_strong_lines[i-1].get("line index") != start_index-1:
+                        line_group_total_score-=10
+                    elif temp_strong_lines[i-1].get("line index") == start_index-1:
+                        line_group_total_score+=10
+                        code_size[0] = start_index-1
+                       
+                if line_index != last["line index"]:
                     if temp_normal_lines[i+1].get("line index")  != start_index+1:
                         line_group_total_score-=10
-                        
+                    elif temp_normal_lines[i+1].get("line index")  == start_index+1:
+                        line_group_total_score+=10
+                        code_size[2] = start_index+1
 
-                    if temp_normal_lines[i].get('line score') < 30:
-                        line_group_total_score-=20  
-                    
+                if temp_normal_lines[i].get('line score') < 30:
+                    line_group_total_score-=20 
+                 
+                print(temp_strong_lines[i]["text"],"page number",page_number,"line index",line_index,code_size )
+                print()
                 
-
-                print(code_size,line_group_total_score)
-
-
-
-
-
-
-
+            
             
 
-    
-
-        
-
-        
-  
+           
 
 
-        
-    
+
+
 
 
 
