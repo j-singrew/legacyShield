@@ -199,13 +199,84 @@ def context_detection(line):
     pass
 
 def line_group_score(lines,strong_lines,current_page=None,page_dict=None,window_start=None,window_end=None):
-    #top anf bottom and score 
     
     if page_dict == None:
         page_dict = {}
         pages_number_set = set(x["page number"] for x in strong_lines)
+
         for page_number in pages_number_set:
-            line = [x for x in lines if x["page number"] == page_number]
+            temp_normal_lines = [x for x in lines if x["page number"] == page_number]
+            temp_strong_lines = [x for x in strong_lines if x["page number"] == page_number]
+            definitly_cobult = []
+
+
+            for i in range(len(temp_strong_lines)):
+
+                line_group_total_score = 100
+                code_size = [0,i,0]
+                start_index= int(temp_strong_lines[i]['line index'])
+                tops = start_index
+                bottom = start_index
+                
+                while line_group_total_score >= 65:
+                    tops-=1
+                    above = start_index-1
+                    below = start_index+1
+                    line_index = temp_strong_lines[i].get("line index",start_index)
+
+                    if  line_index != 0:
+                        if temp_strong_lines[i-1].get("line index") != start_index-1:
+                            line_group_total_score-=10
+                           
+
+                    if temp_normal_lines[i+1].get("line index")  != start_index+1:
+                        line_group_total_score-=10
+                        
+
+                    if temp_normal_lines[i].get('line score') < 30:
+                        line_group_total_score-=20  
+                    
+                
+
+                print(code_size,line_group_total_score)
+
+
+                
+
+                    
+
+
+
+
+                
+                        
+                        
+
+                        
+
+
+
+
+
+
+
+                    
+
+
+            
+
+
+            
+
+               
+                
+
+   
+
+
+
+
+            
 
     
 
