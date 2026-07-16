@@ -198,49 +198,34 @@ COBOL_FEATURES = {
 def context_detection(line):
     pass
 
-def line_group_score(lines,strong_lines,current_page=None,page_dict=None,window_start=None,window_end=None):
-    
-    if page_dict == None:
-        page_dict = {}
-        pages_number_set = set(x["page number"] for x in strong_lines)
 
-        for page_number in pages_number_set:
-            temp_normal_lines = [x for x in lines if x["page number"] == page_number]
-            temp_strong_lines = [x for x in strong_lines if x["page number"] == page_number]
-
-            for i in range(len(temp_strong_lines)):
-
-                    line_group_total_score = 100
-                    code_size = [0,temp_strong_lines[i]['line index'],0]
-                    start_index= int(temp_strong_lines[i]['line index'])
-
-                    last = temp_strong_lines[-1]
-                    line_index = temp_strong_lines[i].get("line index",start_index)
-
-                    if  line_index != 0:
-                        if temp_strong_lines[i-1].get("line index") != start_index-1:
-                            line_group_total_score-=10
-                        elif temp_strong_lines[i-1].get("line index") == start_index-1:
-                            line_group_total_score+=10
-                            code_size[0] = start_index-1
-
-                    if line_index != last["line index"]:
-                        if temp_normal_lines[i+1].get("line index")  != start_index+1:
-                            line_group_total_score-=10
-                        elif temp_normal_lines[i+1].get("line index")  == start_index+1:
-                            line_group_total_score+=10
-                            code_size[2] = start_index+1
-
-                    if temp_normal_lines[i].get('line score') < 30:
-                        line_group_total_score-=20 
-
-            print(temp_strong_lines[i]["text"],"page number",page_number,"line index",line_index,code_size )
-            print()
+def line_grouping(strong_lines):
+    groups = []
+    current_group = []
+    page_groups = {}
 
 
-            
+    for line in strong_lines:
+        index = line["line index"]
+        page_number = line["page number"]
 
-           
+        if not current_group:
+            current_group.append(index)
+
+        elif index == current_group[-1] + 1:
+            # Continue the current group
+            current_group.append(index)
+
+        else:
+            if page_number  in  page_groups.keys():
+                groups.append((current_group))
+                current_group = [index]
+
+    # Don't forget the last group
+    if current_group:
+        groups.append((current_group))
+
+    return groups
 
 
 
@@ -322,9 +307,10 @@ def pdfplummer_cobol_handler():
 def cobolPdfHandler():
     page = pdfplummer_cobol_handler()
     page_lines = line_elemnt_extraction(page)
-    lines,strong_lines = line_analysis(page_lines)
-    symatic_analysis  = line_group_score(lines,strong_lines)
-    print( symatic_analysis)
+    _,strong_lines = line_analysis(page_lines)
+    symatic_analysis  = line_grouping(strong_lines)
+
+    print( "line grouping",symatic_analysis)
 
 
 
