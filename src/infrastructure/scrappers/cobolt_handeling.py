@@ -1,6 +1,48 @@
 import pdfplumber
 import re
 
+# ============================================================================
+# CODE COLLECTION PIPELINE
+# ============================================================================
+
+# STEP 1: Group Strong Lines
+# --------------------------
+# Group consecutive strong lines into candidate code blocks.
+
+# STEP 2: Retrieve OCR Lines
+# --------------------------
+# Retrieve the OCR text and metadata for each line in every group.
+
+# STEP 3: Build Code Snippets
+# ---------------------------
+# Combine grouped lines into a single code snippet while preserving
+# page number, line numbers and reading order.
+
+# STEP 4: Collect Local Context
+# -----------------------------
+# Collect neighbouring lines before and after each snippet to provide
+# additional context for later processing.
+
+# STEP 5: Merge Related Snippets (Optional)
+# -----------------------------------------
+# Merge nearby snippets when they are likely part of the same logical
+# code block but were separated during line grouping.
+
+# STEP 6: Prepare Snippet Metadata
+# --------------------------------
+# Record information required for downstream processing, such as:
+# - page number
+# - start line
+# - end line
+# - number of lines
+# - bounding box
+# - OCR confidence
+
+# STEP 7: Return Candidate Snippets
+# ---------------------------------
+# Return a collection of fully assembled code snippets ready for
+# language detection, classification and further analysis.
+
 COBOL_FEATURES = {
     "divisions": [
         "IDENTIFICATION DIVISION",
@@ -198,35 +240,35 @@ COBOL_FEATURES = {
 def context_detection(line):
     pass
 
+def code_snippet_reconstruction(code_groups):
+    pass 
+
 
 def line_grouping(strong_lines):
-    groups = []
-    current_group = []
-    page_groups = {}
+    page_groups ={}
 
+    current_group = []
+    current_page = None
 
     for line in strong_lines:
+        page = line["page number"]
         index = line["line index"]
-        page_number = line["page number"]
 
-        if not current_group:
+        if current_page is None:
+            current_page  = page
+            current_group = [index]
+            continue
+        if page == current_page and index == current_group[-1] + 1:
             current_group.append(index)
-
-        elif index == current_group[-1] + 1:
-            # Continue the current group
-            current_group.append(index)
-
         else:
-            if page_number  in  page_groups.keys():
-                groups.append((current_group))
-                current_group = [index]
 
-    # Don't forget the last group
+            page_groups.setdefault(current_page,[]).append(current_group)
+            current_page = page 
+            current_group = [index]
+
     if current_group:
-        groups.append((current_group))
-
-    return groups
-
+        page_groups.setdefault(current_page, []).append(current_group)
+    return page_groups
 
 
 
@@ -308,9 +350,10 @@ def cobolPdfHandler():
     page = pdfplummer_cobol_handler()
     page_lines = line_elemnt_extraction(page)
     _,strong_lines = line_analysis(page_lines)
+    #print("strong lines",strong_lines)
     symatic_analysis  = line_grouping(strong_lines)
 
-    print( "line grouping",symatic_analysis)
+    #print( "line grouping",symatic_analysis)
 
 
 
