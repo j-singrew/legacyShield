@@ -240,8 +240,48 @@ COBOL_FEATURES = {
 def context_detection(line):
     pass
 
-def code_snippet_reconstruction(code_groups):
-    pass 
+def code_snippet_reconstruction(code_groups,line):
+
+    pages = code_groups.keys()
+    for page_number in pages:
+        for list in code_groups[page_number]:
+
+                page_line = [x for x in line if x["page number"] == page_number]
+
+                c = len(list)
+
+                temp_text_recon = []
+                for i in range(0,c):
+                    line_index_text = page_line
+                    temp_text_recon.append(line_index_text[i].get("text"))
+                print("temp",temp_text_recon)
+                print()
+
+
+
+
+
+
+
+
+        
+
+  
+        
+        """
+        for line_ in code_groups[page_number]:
+            temp_curr_line = []
+            for line_index in line_:
+        """
+
+
+                
+                
+
+
+
+
+
 
 
 def line_grouping(strong_lines):
@@ -349,11 +389,13 @@ def pdfplummer_cobol_handler():
 def cobolPdfHandler():
     page = pdfplummer_cobol_handler()
     page_lines = line_elemnt_extraction(page)
-    _,strong_lines = line_analysis(page_lines)
-    #print("strong lines",strong_lines)
-    symatic_analysis  = line_grouping(strong_lines)
+    line,strong_lines = line_analysis(page_lines)
 
-    #print( "line grouping",symatic_analysis)
+    symatic_analysis  = line_grouping(strong_lines)
+    snipper_creator =  code_snippet_reconstruction(symatic_analysis,strong_lines)
+
+
+    
 
 
 
