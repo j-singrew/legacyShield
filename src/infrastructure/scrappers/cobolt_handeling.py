@@ -234,6 +234,32 @@ COBOL_FEATURES = {
     ]
 
 }
+CATEGORY_WEIGHTS = {
+
+    "divisions":40,
+
+    "sections":30,
+
+    "data":20,
+
+    "Statements":20,
+
+    "Flow_control":20,
+
+    "Program_definition":35,
+
+    "sql":40,
+
+    "storage":30,
+
+    "File_control":30,
+
+    "common_clauses":5,
+
+    "conditions":5,
+
+    "Literals":5,
+}
 
    
 
@@ -256,25 +282,6 @@ def code_snippet_reconstruction(code_groups,line):
                     temp_text_recon.append(line_index_text[i].get("text"))
                 print("temp",temp_text_recon)
                 print()
-
-
-
-
-
-
-
-
-        
-
-  
-        
-        """
-        for line_ in code_groups[page_number]:
-            temp_curr_line = []
-            for line_index in line_:
-        """
-
-
                 
                 
 
@@ -284,7 +291,32 @@ def code_snippet_reconstruction(code_groups,line):
 
 
 
-def line_grouping(strong_lines):
+def line_grouping(page_lines):
+    FEATURE_LOOKUP = {}
+
+    
+    for category,words in COBOL_FEATURES.items():
+        for word in words:
+            FEATURE_LOOKUP[word] = category
+
+    for text in page_lines:
+        score = 0
+        features=[]
+        if re.match(r'^\s*(01|03|05|07|09|10|15|20|25|30|35|40|45|49|66|77|88)\b', text):
+            score += 20
+            features.append("level_number")
+
+        #trying to get the aggregate values
+
+        
+
+        
+
+        
+
+
+
+    """
     page_groups ={}
 
     current_group = []
@@ -309,7 +341,7 @@ def line_grouping(strong_lines):
     if current_group:
         page_groups.setdefault(current_page, []).append(current_group)
     return page_groups
-
+    """
 
 
 
