@@ -292,31 +292,7 @@ def code_snippet_reconstruction(code_groups,line):
 
 
 def line_grouping(page_lines):
-    FEATURE_LOOKUP = {}
 
-    
-    for category,words in COBOL_FEATURES.items():
-        for word in words:
-            FEATURE_LOOKUP[word] = category
-
-    for text in page_lines:
-        score = 0
-        features=[]
-        if re.match(r'^\s*(01|03|05|07|09|10|15|20|25|30|35|40|45|49|66|77|88)\b', text):
-            score += 20
-            features.append("level_number")
-
-        #trying to get the aggregate values
-
-        
-
-        
-
-        
-
-
-
-    """
     page_groups ={}
 
     current_group = []
@@ -341,13 +317,50 @@ def line_grouping(page_lines):
     if current_group:
         page_groups.setdefault(current_page, []).append(current_group)
     return page_groups
-    """
+
 
 
 
 
 
 def line_analysis(page_lines):
+    FEATURE_LOOKUP = {}
+
+    
+    for category,words in COBOL_FEATURES.items():
+        for word in words:
+            FEATURE_LOOKUP[word] = category
+
+    for text in page_lines:
+        score = 0
+        features=[]
+        if re.match(r'^\s*(01|03|05|07|09|10|15|20|25|30|35|40|45|49|66|77|88)\b', text):
+            score += 20
+            features.append("level_number")
+
+        tokens = re.findall(r"[A-Z0-9-]+",text )
+        feature_index ={}
+        for token in tokens:
+            category = FEATURE_LOOKUP.get(token)
+
+            if category:
+                 feature_index[category] =  feature_index.get(category,0)+1
+
+            for category,count in feature_index.items():
+                line_score += CATEGORY_WEIGHTS[category] * count
+
+            
+
+
+
+            
+
+
+
+
+
+
+    """
     line_new = []
     for line in page_lines:
         line_score = 0
@@ -396,7 +409,7 @@ def line_analysis(page_lines):
                 f.write(f"{line}")
     return line_new,strong_lines
     
-
+    """
 
 
 def line_elemnt_extraction(page):
