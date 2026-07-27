@@ -307,31 +307,12 @@ def code_snippet_reconstruction(code_groups,line):
 
 def line_grouping(page_lines):
 
-    page_groups ={}
+    pages = set(line["page number"] for line in page_lines)
+    for page_number in pages:
+        temp_page_line = [x for x in page_lines if x["page number"] == page_number]
 
-    current_group = []
-    current_page = None
-
-    for line in strong_lines:
-        page = line["page number"]
-        index = line["line index"]
-
-        if current_page is None:
-            current_page  = page
-            current_group = [index]
-            continue
-        if page == current_page and index == current_group[-1] + 1:
-            current_group.append(index)
-        else:
-
-            page_groups.setdefault(current_page,[]).append(current_group)
-            current_page = page 
-            current_group = [index]
-
-    if current_group:
-        page_groups.setdefault(current_page, []).append(current_group)
-    return page_groups
-
+        
+        
 
 
 
@@ -340,6 +321,7 @@ def line_grouping(page_lines):
 def line_analysis(page_lines):
      
     FEATURE_LOOKUP = {}
+    line = []
 
     
     for category,words in COBOL_FEATURES.items():
@@ -364,12 +346,7 @@ def line_analysis(page_lines):
         match = re.match(r'^(01|05|10|15|20|25|30|35|40|45|49|66|77|88)\b', line_text)
 
         if match:
-            score += 20
-
-        tokens_length = len(tokens)
-        print(tokens)
-        print("token length",tokens_length)
-
+            score += 20   
         feature_index ={}
 
 
@@ -408,11 +385,16 @@ def line_analysis(page_lines):
                 score += CATEGORY_WEIGHTS[cat] * count
 
             ratio = number_tokens / len(tokens)
+            text["ratio"] = ratio
+            text["score"] = score
 
-            if score >70:
-                print(line_text)
-                print("score",score)
-        print("ratio",ratio)
+        line.append(text)
+    return line
+        
+        
+            
+
+
 
 
             
@@ -458,7 +440,8 @@ def cobolPdfHandler():
     page = pdfplummer_cobol_handler()
     page_lines = line_elemnt_extraction(page)
     la = line_analysis(page_lines)
-    print(la)
+    ga = line_grouping(la)
+    
     """
     symatic_analysis  = line_grouping(strong_lines)
     snipper_creator =  code_snippet_reconstruction(symatic_analysis,strong_lines)
