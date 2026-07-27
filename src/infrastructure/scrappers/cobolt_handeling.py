@@ -261,7 +261,21 @@ CATEGORY_WEIGHTS = {
     "Literals":5,
 }
 
-   
+DOCUMENTATION_WORDS = [
+    "STATEMENT",
+    "CLAUSE",
+    "PHRASE",
+    "DESCRIPTION",
+    "FORMAT",
+    "SYNTAX",
+    "EXAMPLE",
+    "RULE",
+    "RULES",
+    "CHAPTER",
+    "SECTION",
+    "PAGE",
+    "INDEX",
+]
 
 def context_detection(line):
     pass
@@ -324,30 +338,92 @@ def line_grouping(page_lines):
 
 
 def line_analysis(page_lines):
+     
     FEATURE_LOOKUP = {}
 
     
     for category,words in COBOL_FEATURES.items():
         for word in words:
             FEATURE_LOOKUP[word] = category
-
     for text in page_lines:
+        line_attributes = []
         score = 0
+        doc_score = 0
+        word_tokens = 0
+        number_tokens = 0
+
+
         features=[]
-        if re.match(r'^\s*(01|03|05|07|09|10|15|20|25|30|35|40|45|49|66|77|88)\b', text):
+        line_text = text["text"]
+
+
+        if re.match(r'^\s*(01|03|05|07|09|10|15|20|25|30|35|40|45|49|66|77|88)\b', line_text):
             score += 20
             features.append("level_number")
+        tokens = re.findall(r"[A-Z0-9-]+",line_text )
+        match = re.match(r'^(01|05|10|15|20|25|30|35|40|45|49|66|77|88)\b', line_text)
 
-        tokens = re.findall(r"[A-Z0-9-]+",text )
+        if match:
+            score += 20
+
+        tokens_length = len(tokens)
+        print(tokens)
+        print("token length",tokens_length)
+
         feature_index ={}
+
+
+        
         for token in tokens:
-            category = FEATURE_LOOKUP.get(token)
+            #print("line text last ",line_text[-2:])
+            if token.upper() in DOCUMENTATION_WORDS:
+                doc_score+=1
 
-            if category:
-                 feature_index[category] =  feature_index.get(category,0)+1
 
-            for category,count in feature_index.items():
-                line_score += CATEGORY_WEIGHTS[category] * count
+            numbers = len(re.findall(r'\b\d+\b', line_text))
+
+        
+
+            if token.isdigit():
+                number_tokens += 1
+            else:
+                word_tokens += 1
+
+            if tokens[-1].isdigit() == True:
+                score -= 20
+
+            if numbers >=1 and doc_score>1>=1:
+               score -= (doc_score * 15) + (numbers * 5)
+
+            if line_text.endswith(".\n"):
+                line_attributes.append("ends_with_period")
+                score += 5
+
+            cat = FEATURE_LOOKUP.get(token)
+
+            if cat:
+                feature_index[category] =  feature_index.get(cat,0)+1
+
+            for cat,count in feature_index.items():
+                score += CATEGORY_WEIGHTS[cat] * count
+
+            ratio = number_tokens / len(tokens)
+
+            if score >70:
+                print(line_text)
+                print("score",score)
+        print("ratio",ratio)
+
+
+            
+
+            
+
+
+
+
+
+
 
             
 
@@ -357,59 +433,6 @@ def line_analysis(page_lines):
 
 
 
-
-
-
-    """
-    line_new = []
-    for line in page_lines:
-        line_score = 0
-        line_attributes = []
-        line_text = line["text"]
-        normalised_line_text = line_text.upper()
-        variable_name_pattern = r'\b[A-Z][A-Z0-9-]{2,}\b'
-        cobolt_structure_pattern = r'^(?!.*DIVISION)(?!.*PIC)(?!.*VALUE).*?\s+[0-9]+$'
-        line_start = line_text[:2]
-        last = r'\.\n$'
-        if line_text.isupper() and len(line_text) > 2 :
-            line_attributes.append("line all upper")
-            line_score+=20
-        if line_start.isdigit() :
-            line_attributes.append("line start with digit")
-            line_score+=10
-        for key in COBOL_FEATURES.keys():
-            for value in COBOL_FEATURES[key]:
-                normalise_search = re.search(f"^{value}$",normalised_line_text)
-                if normalise_search != None:
-                    line_score+=30
-                    line_attributes.append("line containes words of interest")
-
-        match_t = re.match(cobolt_structure_pattern,line_text )     
-        if match_t:
-                line_attributes.append("line matches cobult convntion")
-                line_score+=10
-                if match_t.group() not in COBOL_FEATURES :
-                    if re.match(variable_name_pattern,line_text):
-                        line_attributes.append("potential variable ")
-                        line_score+=5
-                        if "-" in match_t.group():
-                            line_attributes.append("word of interest contains hyphen")
-                        line_score+=5
-        if re.match(last,line_text) :
-            line_attributes.append("ending match")
-            line_score+=15
-        line["line score"] = line_score
-        line["attributes"] = line_attributes
-        line_new.append(line)
-
-    strong_lines = [line for line in  line_new if line["line score"] > 20]
-    #print("strong lines",strong_lines)
-    with open("line_text.txt","a") as f:
-            for line in line_new:
-                f.write(f"{line}")
-    return line_new,strong_lines
-    
-    """
 
 
 def line_elemnt_extraction(page):
@@ -434,11 +457,12 @@ def pdfplummer_cobol_handler():
 def cobolPdfHandler():
     page = pdfplummer_cobol_handler()
     page_lines = line_elemnt_extraction(page)
-    line,strong_lines = line_analysis(page_lines)
-
+    la = line_analysis(page_lines)
+    print(la)
+    """
     symatic_analysis  = line_grouping(strong_lines)
     snipper_creator =  code_snippet_reconstruction(symatic_analysis,strong_lines)
-
+    """
 
     
 
