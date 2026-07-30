@@ -308,8 +308,21 @@ def code_snippet_reconstruction(code_groups,line):
 def line_grouping(page_lines):
 
     pages = set(line["page number"] for line in page_lines)
+
     for page_number in pages:
         temp_page_line = [x for x in page_lines if x["page number"] == page_number]
+        temp_high_score = [x for x in temp_page_line if x["score"] >= 60]
+        print("page number ",page_number," score ", temp_high_score )
+
+        
+
+
+
+
+        
+     
+  
+
 
         
         
@@ -385,8 +398,8 @@ def line_analysis(page_lines):
                 score += CATEGORY_WEIGHTS[cat] * count
 
             ratio = number_tokens / len(tokens)
-            text["ratio"] = ratio
-            text["score"] = score
+        text["ratio"] = ratio
+        text["score"] = score
 
         line.append(text)
     return line
@@ -442,10 +455,6 @@ def cobolPdfHandler():
     la = line_analysis(page_lines)
     ga = line_grouping(la)
     
-    """
-    symatic_analysis  = line_grouping(strong_lines)
-    snipper_creator =  code_snippet_reconstruction(symatic_analysis,strong_lines)
-    """
 
     
 
