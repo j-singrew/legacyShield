@@ -279,9 +279,10 @@ DOCUMENTATION_WORDS = [
 
 
 def region_expansion(regions,la):
+    print("regions",regions)
     
 
-    pass
+
 
                 
                 
@@ -298,7 +299,7 @@ def create_regions(page_lines):
 
     for page_number in pages:
      
-        regions = []
+        regions = {}
         
 
         temp_page_line = [x for x in page_lines if x["page number"] == 759]
@@ -318,11 +319,19 @@ def create_regions(page_lines):
                 end =current
 
             else:
-                regions.append((page_number,(start,end)))
-                start =current
-                end=current
+                if page_number in regions.keys():
+                    regions[page_number].append((start,end))
+                    start =current
+                    end=current
+                else:
+                    regions[page_number] = [(start,end)]
 
-        regions.append((page_number,(start,end)))
+
+        if page_number in regions.keys():
+                regions[page_number].append((start,end))
+        else:
+            regions[page_number] = [(start,end)]
+
     return regions
 
         
