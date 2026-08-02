@@ -277,25 +277,12 @@ DOCUMENTATION_WORDS = [
     "INDEX",
 ]
 
-def context_detection(line):
+
+def region_expansion(regions,la):
+    
+
     pass
 
-def code_snippet_reconstruction(code_groups,line):
-
-    pages = code_groups.keys()
-    for page_number in pages:
-        for list in code_groups[page_number]:
-
-                page_line = [x for x in line if x["page number"] == page_number]
-
-                c = len(list)
-
-                temp_text_recon = []
-                for i in range(0,c):
-                    line_index_text = page_line
-                    temp_text_recon.append(line_index_text[i].get("text"))
-                print("temp",temp_text_recon)
-                print()
                 
                 
 
@@ -305,7 +292,7 @@ def code_snippet_reconstruction(code_groups,line):
 
 
 
-def line_grouping(page_lines):
+def create_regions(page_lines):
 
     pages = set(line["page number"] for line in page_lines)
 
@@ -314,7 +301,7 @@ def line_grouping(page_lines):
         regions = []
         
 
-        temp_page_line = [x for x in page_lines if x["page number"] == page_number]
+        temp_page_line = [x for x in page_lines if x["page number"] == 759]
         temp_high_score = [x for x in temp_page_line if x["score"] == 0]
 
         if len(temp_high_score) == 0:
@@ -331,12 +318,12 @@ def line_grouping(page_lines):
                 end =current
 
             else:
-                regions.append((start,end))
+                regions.append((page_number,(start,end)))
                 start =current
                 end=current
 
-        regions.append((start,end))
-        print(page_number,regions)
+        regions.append((page_number,(start,end)))
+    return regions
 
         
 
@@ -500,7 +487,11 @@ def cobolPdfHandler():
     page = pdfplummer_cobol_handler()
     page_lines = line_elemnt_extraction(page)
     la = line_analysis(page_lines)
-    ga = line_grouping(la)
+    regions = create_regions(la)
+    regionExpansion = region_expansion(regions,la)
+    print(regionExpansion)
+
+
     
 
     
