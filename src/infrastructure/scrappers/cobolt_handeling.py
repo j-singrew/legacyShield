@@ -279,7 +279,17 @@ DOCUMENTATION_WORDS = [
 
 
 def region_expansion(regions,la):
-    print("regions",regions)
+    page_break =[]
+    for key,value in regions.items():
+        for x in value:
+            if x[0] == x[1]:
+                print("This is not a break")
+            else:
+                print("this is a break")
+                page_break.append(x)
+    print(page_break)
+
+
     
 
 
