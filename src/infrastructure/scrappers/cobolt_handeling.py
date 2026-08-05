@@ -277,111 +277,169 @@ DOCUMENTATION_WORDS = [
     "INDEX",
 ]
 
+"""
+def expand_region(regions, la):
 
-def region_expansion(regions,la):
-    page_break =[]
-    for key,value in regions.items():
-        for x in value:
-            if x[0] == x[1]:
-                print("This is not a break")
-            else:
-                print("this is a break")
-                page_break.append(x)
-    print(page_break)
-
-
-    
+    for page_number, page_regions in regions.items():
 
 
 
-                
-                
+        page_lines = [x for x in la if x["page number"] == page_number]
+
+        # -------------------------------------------------
+        # Build list of lines already owned by weak regions
+        # -------------------------------------------------
+        owned_lines = set()
+
+        for score, start, end in page_regions:
+            for line in range(start, end + 1):
+                owned_lines.add(line)
+
+        owned_lines = sorted(owned_lines)
 
 
 
+        # ======================================================
+        # Search every line NOT inside a weak region
+        # ======================================================
+
+        cobol_mode = False
+        non_cobol_count = 0
+        cobol_regions = {}
+        
+
+        for line in page_lines:
+
+            idx = line["line index"]
+
+            if idx in owned_lines:
+                continue
+
+            # ---------------------------------------
+            # Strong COBOL indicator
+            # ---------------------------------------
+            strong = (
+                line["score"] >= 50
+                or "sections" in line["feature index"]
+                or "Statements" in line["feature index"]
+            )
+
+            # ---------------------------------------
+            # Weak COBOL indicator
+            # ---------------------------------------
+            weak = (
+                line["score"] >= 20
+                or len(line["feature"]) > 0
+            )
+
+            # ---------------------------------------
+            # Begin COBOL discovery
+            # ---------------------------------------
+            if not cobol_mode and strong:
+
+                cobol_mode = True
+                non_cobol_count = 0
+                cobol_region = [line]
+
+                continue
+
+            # ---------------------------------------
+            # Continue inside COBOL
+            # ---------------------------------------
+            if cobol_mode:
+
+                if weak:
+
+                    cobol_region.append(line)
+                    non_cobol_count = 0
+
+                    print(line)
+
+                else:
+
+                    non_cobol_count += 1
+
+                    # allow a few weak lines
+                    if non_cobol_count <= 2:
+                        cobol_region.append(line)
+
+                    # terminate block
+                    if non_cobol_count >= 3:
 
 
+
+                        start = cobol_region[0]["line index"]
+                        end = cobol_region[-1]["line index"]
+
+        
+
+                        cobol_mode = False
+                        non_cobol_count = 0
+                        cobol_region = []
+
+
+        # ----------------------------------------------------
+        # Handle page ending while still inside COBOL
+        # ----------------------------------------------------
+        if cobol_mode and cobol_region:
+
+
+
+            start = cobol_region[0]["line index"]
+            end = cobol_region[-1]["line index"]
+
+   
+            if page_number not in cobol_regions:
+                cobol_regions[page_number] = []
+
+            cobol_regions[page_number].append(cobol_region.copy())
+
+    return cobol_regions
+"""
 
 
 def create_regions(page_lines):
-
-    pages = set(line["page number"] for line in page_lines)
-
-    for page_number in pages:
-     
         regions = {}
-        
+        pages = set(line["page number"] for line in page_lines)
 
-        temp_page_line = [x for x in page_lines if x["page number"] == 759]
-        temp_high_score = [x for x in temp_page_line if x["score"] == 0]
+    #for page_number in pages:
 
+     
+
+        page_number =750
+
+        temp_page_line = [x for x in page_lines if x["page number"] == page_number]
+        temp_high_score = [x for x in temp_page_line if x["score"] <= 0]
+        """
         if len(temp_high_score) == 0:
             continue
+        """
+        
    
         start = temp_high_score[0]["line index"]
         end = start
 
-        for line in temp_high_score[1:]:
 
+        regions[page_number] = []
+
+        for line in temp_high_score[1:]:
             current = line["line index"]
 
             if current == end +1:
                 end =current
 
             else:
+
                 if page_number in regions.keys():
-                    regions[page_number].append((start,end))
+                    difference = end - start
+                    regions[page_number].append((difference ,start,end))
                     start =current
                     end=current
-                else:
-                    regions[page_number] = [(start,end)]
 
 
-        if page_number in regions.keys():
-                regions[page_number].append((start,end))
-        else:
-            regions[page_number] = [(start,end)]
+        return regions
 
-    return regions
-
-        
-
-
-
-
-
-
-            
-
-
-
-
-
-
-
-        
-        
-
-
-
-
-
-
-        
-
-
-
-
-        
-     
-  
-
-
-        
-        
-
-
-
+   
 
 
 def line_analysis(page_lines):
@@ -393,6 +451,7 @@ def line_analysis(page_lines):
     for category,words in COBOL_FEATURES.items():
         for word in words:
             FEATURE_LOOKUP[word] = category
+
     for text in page_lines:
         line_attributes = []
         score = 0
@@ -402,6 +461,7 @@ def line_analysis(page_lines):
 
 
         features=[]
+        feature_description = {}
         line_text = text["text"]
 
 
@@ -444,15 +504,23 @@ def line_analysis(page_lines):
 
             cat = FEATURE_LOOKUP.get(token)
 
+
             if cat:
                 feature_index[category] =  feature_index.get(cat,0)+1
-
+                features.append(token)
+                feature_description[cat]  = True
+        
+                
             for cat,count in feature_index.items():
                 score += CATEGORY_WEIGHTS[cat] * count
+  
 
             ratio = number_tokens / len(tokens)
+
         text["ratio"] = ratio
         text["score"] = score
+        text["feature"] =  features
+        text["feature index"] = feature_description
 
         line.append(text)
     return line
@@ -460,24 +528,6 @@ def line_analysis(page_lines):
         
             
 
-
-
-
-            
-
-            
-
-
-
-
-
-
-
-            
-
-
-
-            
 
 
 
@@ -507,8 +557,10 @@ def cobolPdfHandler():
     page_lines = line_elemnt_extraction(page)
     la = line_analysis(page_lines)
     regions = create_regions(la)
-    regionExpansion = region_expansion(regions,la)
+    print("regions",regions)
+    regionExpansion = expand_region(regions,la)
     print(regionExpansion)
+
 
 
     
