@@ -10,6 +10,14 @@ CustomException = exception.MyCustomException
 
 def main():
 
+
+
+
+
+
+
+    """
+    [DEPRICATED PIPLINES]
     log_message("Running nvd_scraper")
     data = nvd_scraper.nvd_scraper()
     log_message("End nvd_scraper")
@@ -29,14 +37,10 @@ def main():
     cwe_lookup_results = cwe_handler(cwe)
     print("cwe_lookup_results",cwe_lookup_results)
     log_message("End cwe_lookup")   
-    #print("cwe_lookup_results:", cwe_lookup_results)
-    #print(load_db)
+    print("cwe_lookup_results:", cwe_lookup_results)
+    print(load_db)
 
 
-
-
-
-    """
     [CHROMO DB UPLOAD depricate pipline]
 
     log_message("Running knowledge_base_builder")

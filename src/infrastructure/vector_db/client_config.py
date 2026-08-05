@@ -6,6 +6,11 @@ log_message = logConfig.log_message
 CustomException = exception.MyCustomException
 app = settings
 
+"""
+chromoDB client configurations 
+
+"""
+
 def ChromoApi():
     try:
         log_message("initialising CloudClient configurations")

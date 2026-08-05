@@ -3,9 +3,13 @@ from turtle import heading
 from bs4 import BeautifulSoup
 import requests
 
-
+"""
+url_prefix - Target website url
+url_sufix -The Language 
+"""
 url_prefix = "https://rosettacode.org/"
 url_sufix ="#COBOL"
+
 seed_url_1 = "https://rosettacode.org/wiki/Category:COBOL#References"
 seed_url_2 = "https://rosettacode.org/wiki/Category:COBOL?pagefrom=Integer+sequence#mw-pages"
 seed_url_3 = "https://rosettacode.org/wiki/Category:COBOL?pagefrom=Van+Eck+sequence#mw-pages"
@@ -16,7 +20,14 @@ headers = {
 }
 
 
-def seed_url_handler():
+
+def base_urls_handler():
+    """
+        Format the Rosetta Code URLs by combining the base URL with the header values.
+
+        Returns:
+            list[str]: A list of formatted Rosetta Code URLs.
+    """
     seeds = []  
     for url in page_urls:
 
@@ -25,26 +36,46 @@ def seed_url_handler():
     
     return seeds
 
-def seed_url_parser(seed_html):
-    extracted_urls = []
-    for seed in seed_html:
+def base_url_parser(base_urls:list[str]):
+    """
+    Args:
+        base_urls: Cobult page urls
 
-        soup = BeautifulSoup(seed,'html.parser')
+    Function:
+        Extract cobult from within page between html class tags
 
-        cat = soup.find('div',class_="mw-category mw-category-columns")
 
-        for li in  cat.find_all('div',class_="mw-category-group"):
+    Returns:
+        list[str]:list of extracted cobult code
+
+
+    
+    """
+    html_parser = []
+    for url in base_urls:
+
+        soup = BeautifulSoup(url,'html.parser')
+
+        category = soup.find('div',class_="mw-category mw-category-columns")
+
+        for li in  category.find_all('div',class_="mw-category-group"):
             
             a = li.find_all('a')
 
             if a:
                 for link in a:
                     url = link["href"]
-                    extracted_urls.append(url)
+                    html_parser.append(url)
 
-    return extracted_urls
+    return html_parser
 
-def code_extraction(url_list):
+def cobult_extraction(url_list:list[str]):
+    """
+    Args:
+        list[str]  :
+
+    
+    """
     url_code = []
 
     for url in url_list:
@@ -79,8 +110,15 @@ def code_extraction(url_list):
 
 
 def scrapper():
-    seed_test = seed_url_handler()
-    url_extraction_test = seed_url_parser(seed_test)
-    code_extraction = code_extraction(url_extraction_test)
+    """
+    function:
+        Main entry point
+
+    Return:
+        Returns extracted cobult code 
+    """
+    base_urls = base_urls_handler()
+    url_html_extraction = base_url_parser(base_urls)
+    code_extraction = cobult_extraction(url_html_extraction)
 
     return code_extraction
