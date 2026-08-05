@@ -277,7 +277,7 @@ DOCUMENTATION_WORDS = [
     "INDEX",
 ]
 
-"""
+
 def expand_region(regions, la):
 
     for page_number, page_regions in regions.items():
@@ -353,7 +353,6 @@ def expand_region(regions, la):
                     cobol_region.append(line)
                     non_cobol_count = 0
 
-                    print(line)
 
                 else:
 
@@ -395,25 +394,25 @@ def expand_region(regions, la):
             cobol_regions[page_number].append(cobol_region.copy())
 
     return cobol_regions
-"""
+
 
 
 def create_regions(page_lines):
-        regions = {}
-        pages = set(line["page number"] for line in page_lines)
+    regions = {}
+    pages = set(line["page number"] for line in page_lines)
 
-    #for page_number in pages:
+    for page_number in pages:
 
      
 
-        page_number =750
+        
 
         temp_page_line = [x for x in page_lines if x["page number"] == page_number]
         temp_high_score = [x for x in temp_page_line if x["score"] <= 0]
-        """
+    
         if len(temp_high_score) == 0:
             continue
-        """
+
         
    
         start = temp_high_score[0]["line index"]
@@ -437,7 +436,7 @@ def create_regions(page_lines):
                     end=current
 
 
-        return regions
+    return regions
 
    
 
@@ -557,9 +556,7 @@ def cobolPdfHandler():
     page_lines = line_elemnt_extraction(page)
     la = line_analysis(page_lines)
     regions = create_regions(la)
-    print("regions",regions)
     regionExpansion = expand_region(regions,la)
-    print(regionExpansion)
 
 
 
